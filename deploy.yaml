@@ -24,7 +24,7 @@ environments:
     dir: /home/james/album-review/staging
     domain: staging.jamesreviewsmusic.com
     envCredential: album-env-staging
-    restoreFromBackups: /home/james/backups/album-reviews-production
+    restoreFrom: album-reviews-production
   production:
     dir: /home/james/album-review/prod
     domain: jamesreviewsmusic.com
