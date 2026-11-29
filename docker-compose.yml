@@ -5,6 +5,11 @@ services:
   db:
     image: postgres:15.18
     restart: always
+    labels:
+      bur.enable: "true"
+      bur.app: ${APP_NAME:-album-reviews-dev}
+      bur.user: ${POSTGRES_USER}
+      bur.databases: ${POSTGRES_DB}
     volumes:
       - pgdata:/var/lib/postgresql/data
     environment:
