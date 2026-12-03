@@ -38,6 +38,13 @@ export class SpotifyNotConnectedError extends AppError {
   }
 }
 
+/** Spotify refused the access token. A fresh token may work. */
+export class SpotifyTokenRefusedError extends AppError {
+  constructor() {
+    super("Spotify refused the access token for recently played tracks.", 502);
+  }
+}
+
 /** Reads a Retry-After header, which Spotify sends as a number of seconds. */
 function retryWaitMs(header: string | null): number {
   const seconds = Number(header);
@@ -185,6 +192,7 @@ export class SpotifyClient {
    */
   static async getRecentlyPlayed(accessToken: string): Promise<SpotifyPlay[]> {
     const response = await this.send(`${this.baseURL}/me/player/recently-played?limit=50`, { headers: this.authHeaders(accessToken) });
+    if (response.status === 401) throw new SpotifyTokenRefusedError();
     if (!response.ok) throw new AppError(`Spotify answered ${response.status} for recently played tracks.`, 502);
     const reply = this.parseReply(recentlyPlayedResponseSchema, await response.json(), "recently played tracks");
     const spotifyPlays = reply.items.filter(item => !localPlaySchema.safeParse(item).success);

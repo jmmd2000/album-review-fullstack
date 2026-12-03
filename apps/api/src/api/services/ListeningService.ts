@@ -4,7 +4,8 @@ import { PlayModel, type ImportedPlay, type ImportResult, type RecentPlay } from
 import { JobScheduler } from "@/api/services/JobScheduler";
 import { findScheduledJob } from "@/api/services/ScheduledJobs";
 import { z } from "zod";
-import { SpotifyClient, SpotifyNotConnectedError } from "@/api/models/SpotifyClient";
+import { SpotifyClient, SpotifyNotConnectedError, SpotifyTokenRefusedError } from "@/api/models/SpotifyClient";
+import type { SpotifyPlay } from "@/api/schemas/spotifySchema";
 import { SpotifyUserTokenCache } from "@/api/models/SpotifyUserTokenCache";
 import { SettingsService } from "@/api/services/SettingsService";
 import { env } from "@/config/env";
@@ -217,8 +218,7 @@ export class ListeningService {
 
   private static async collectOnce(): Promise<{ saved: number }> {
     try {
-      const accessToken = await SpotifyUserTokenCache.getAccessToken();
-      const spotifyPlays = await SpotifyClient.getRecentlyPlayed(accessToken);
+      const spotifyPlays = await this.readRecentPlays();
       const saved = await PlayModel.savePlays(spotifyPlays);
       await SettingsService.setLastRun("listening");
       await SettingsService.delete(LAST_ERROR_KEY);
@@ -228,6 +228,19 @@ export class ListeningService {
     } catch (error) {
       await this.saveFailure(error);
       throw error;
+    }
+  }
+
+  /** Reads the recent plays. When Spotify refuses the cached token, it fetches a new one and tries once more. */
+  private static async readRecentPlays(): Promise<SpotifyPlay[]> {
+    const accessToken = await SpotifyUserTokenCache.getAccessToken();
+    try {
+      return await SpotifyClient.getRecentlyPlayed(accessToken);
+    } catch (error) {
+      if (!(error instanceof SpotifyTokenRefusedError)) throw error;
+      SpotifyUserTokenCache.dropAccessToken();
+      const freshToken = await SpotifyUserTokenCache.getAccessToken();
+      return SpotifyClient.getRecentlyPlayed(freshToken);
     }
   }
 

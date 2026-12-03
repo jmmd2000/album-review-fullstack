@@ -30,6 +30,12 @@ export class SpotifyUserTokenCache {
     return reply.accessToken;
   }
 
+  /** Drops the access token so the next call fetches a new one. The refresh token stays. */
+  static dropAccessToken() {
+    this.accessToken = null;
+    this.expiresAt = null;
+  }
+
   /** Drops the cached tokens so the next call starts again from SPOTIFY_REFRESH_TOKEN. */
   static clear() {
     this.accessToken = null;
