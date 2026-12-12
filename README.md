@@ -60,7 +60,7 @@ pnpm test:e2e           # needs Postgres
 pnpm test               # all of the above
 ```
 
-The pre-commit hook runs format, lint, typecheck and unit tests.
+The pre-commit hook scans the staged changes for secrets, then runs format, lint, typecheck and unit tests. The commit-msg hook checks the commit message.
 
 ## Other commands
 
@@ -70,6 +70,7 @@ pnpm format
 pnpm typecheck
 pnpm build
 pnpm coverage
+pnpm deadcode    # list unused files, exports and packages
 ```
 
 ## Deploying

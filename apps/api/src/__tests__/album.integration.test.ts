@@ -127,7 +127,7 @@ test("POST /api/albums/create - should persist per-artist score flags", async ()
 
   const links = await query("SELECT artist_spotify_id, affects_score FROM album_artists WHERE album_spotify_id = $1 ORDER BY artist_spotify_id", ["collab_album_1"]);
   expect(links.rowCount).toBe(2);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- A raw SQL query returns untyped rows
   expect(links.rows.every((row: any) => row.affects_score === false)).toBe(true);
 });
 

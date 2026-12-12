@@ -1,11 +1,16 @@
 import path from "node:path";
+import comments from "@eslint-community/eslint-plugin-eslint-comments";
 import js from "@eslint/js";
 import prettier from "eslint-config-prettier";
+import drizzle from "eslint-plugin-drizzle";
 import globals from "globals";
 import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import { defineConfig, includeIgnoreFile } from "eslint/config";
 import tseslint from "typescript-eslint";
+
+// The names this repo gives the database and a transaction. The Drizzle rules check calls on these only.
+const databaseNames = ["db", "tx", "executor"];
 
 export default defineConfig(
   includeIgnoreFile(path.resolve(import.meta.dirname, ".gitignore")),
@@ -29,7 +34,7 @@ export default defineConfig(
       "@typescript-eslint/consistent-type-imports": ["warn", { disallowTypeAnnotations: false }],
       "@typescript-eslint/no-empty-object-type": "off",
       "@typescript-eslint/no-unused-expressions": "off",
-      "@typescript-eslint/no-explicit-any": "warn",
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/ban-ts-comment": "warn",
       "@typescript-eslint/no-extra-non-null-assertion": "off",
     },
@@ -113,12 +118,51 @@ export default defineConfig(
     },
   },
 
+  // API routes get their data from a model or a service. A type import is fine.
+  // The health route in app.ts is the exception: it pings the database itself.
+  {
+    files: ["apps/api/src/api/routes/**/*.ts"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "@typescript-eslint/no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              // The database client, the schema and Drizzle itself. Other files in db/ are scripts and fixtures.
+              regex: "^((@|\\.\\.?(/\\.\\.)*)/db/(client|schema)|drizzle-orm(/.*)?)$",
+              allowTypeImports: true,
+              message: "Routes do not query the database. Move the query into a function in a model or a service and call that.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+
   // Shared
   {
     files: ["packages/shared/**/*.ts"],
     languageOptions: {
       globals: globals.node,
       parser: tseslint.parser,
+    },
+  },
+
+  {
+    linterOptions: { reportUnusedDisableDirectives: "error" },
+    plugins: { "eslint-comments": comments, drizzle },
+    rules: {
+      // An eslint-disable comment ends with its reason: `-- why this line is an exception`.
+      "eslint-comments/require-description": "error",
+      // A delete or update with no where changes every row in the table.
+      "drizzle/enforce-delete-with-where": ["error", { drizzleObjectName: databaseNames }],
+      "drizzle/enforce-update-with-where": ["error", { drizzleObjectName: databaseNames }],
+      // Limits on size and branching. eslint-suppressions.json lists the code that was over a limit when the limit came in.
+      complexity: ["error", 15],
+      "max-depth": ["error", 3],
+      "max-params": ["error", 4],
+      "max-lines": ["error", 600],
     },
   },
 
