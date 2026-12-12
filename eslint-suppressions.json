@@ -1,0 +1,103 @@
+{
+  "apps/api/src/__tests__/albumListening.integration.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "apps/api/src/__tests__/artistListening.integration.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "apps/api/src/__tests__/constants.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/api/src/__tests__/mostPlayedSort.integration.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "apps/api/src/__tests__/relatedAlbums.integration.test.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "apps/api/src/api/models/Album.ts": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/api/src/api/models/ListeningStats.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/api/src/api/services/ArtistImageService.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 3
+    }
+  },
+  "apps/api/src/api/services/ListeningService.ts": {
+    "max-params": {
+      "count": 3
+    }
+  },
+  "apps/api/src/api/services/PlayedArtistGenreService.ts": {
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "apps/api/src/db/fixtures/albums.ts": {
+    "max-lines": {
+      "count": 1
+    }
+  },
+  "apps/api/src/helpers/groupPlayed.ts": {
+    "complexity": {
+      "count": 1
+    },
+    "max-depth": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/listening/ListeningView.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/listening/SelectedEntry.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/components/settings/StreamingHistoryRow.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/lib/queryKeys.ts": {
+    "max-params": {
+      "count": 3
+    }
+  },
+  "apps/web/src/lib/reviewForm.ts": {
+    "max-params": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/albums/$albumID/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "apps/web/src/routes/artists/$artistID/index.tsx": {
+    "complexity": {
+      "count": 1
+    }
+  }
+}

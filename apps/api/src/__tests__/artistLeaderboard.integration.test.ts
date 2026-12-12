@@ -239,9 +239,9 @@ describe("Artist Leaderboard Position Updates", () => {
 
     expect(artists).toHaveLength(2);
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- A raw SQL query returns untyped rows
     const ratedArtist = artists.find((a: any) => a.spotify_id === "rated_artist");
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- A raw SQL query returns untyped rows
     const unratedArtist = artists.find((a: any) => a.spotify_id === "unrated_artist");
 
     expect(ratedArtist.leaderboard_position).toBe(1);

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreExportsUsedInFile": true,
+  "workspaces": {
+    ".": {
+      "ignoreDependencies": ["@sentry/cli"],
+      "ignoreUnresolved": ["./src/__tests__/vitest.setup.ts", "./src/__tests__/globalSetup.ts"]
+    },
+    "apps/api": {
+      "ignoreDependencies": ["pino-pretty"]
+    },
+    "apps/web": {
+      "entry": ["public/glitchtip-config.js"]
+    }
+  }
+}

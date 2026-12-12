@@ -6,7 +6,7 @@ import { assertTestDatabase } from "@/db/databaseSafety";
  * @param query - A parameterised query runner bound to the test database pool.
  * @throws If NODE_ENV is not "test", DATABASE_URL_TEST is not set, or it isn't a local test database.
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- The runner takes raw SQL parameters and returns untyped rows
 export const resetTables = async (query: (text: string, params?: any[]) => Promise<any>) => {
   // Each worker's copy shares the base test database's name, so checking DATABASE_URL_TEST covers it
   assertTestDatabase(process.env.DATABASE_URL_TEST);
