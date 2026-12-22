@@ -10,7 +10,7 @@ import type { SpotifyArtistResponse, SpotifyPlayedTrack } from "@/api/schemas/sp
 /** The tracks and artists from the admin's plays, and the lookups that fill in their details. */
 export class PlayedTrackModel {
   /**
-   * Saves tracks with their albums, artists and credits.
+   * Saves tracks with their albums, artists and credits, all or none, so a track is never marked as looked up without its artists.
    * A track, album or artist that is already saved gets its name and details updated.
    */
   static async saveTracks(spotifyTracks: SpotifyPlayedTrack[], executor: Executor = db): Promise<void> {
@@ -30,61 +30,63 @@ export class PlayedTrackModel {
       credit => `${credit.trackSpotifyID}:${credit.artistSpotifyID}`
     );
 
-    await executor
-      .insert(playedArtists)
-      .values(artists.map(artist => ({ spotifyID: artist.id, name: artist.name })))
-      .onConflictDoUpdate({ target: playedArtists.spotifyID, set: { name: sql`excluded.name` } });
+    await executor.transaction(async tx => {
+      await tx
+        .insert(playedArtists)
+        .values(artists.map(artist => ({ spotifyID: artist.id, name: artist.name })))
+        .onConflictDoUpdate({ target: playedArtists.spotifyID, set: { name: sql`excluded.name` } });
 
-    await executor
-      .insert(playedAlbums)
-      .values(
-        albums.map(album => ({
-          spotifyID: album.id,
-          name: album.name,
-          imageURL: mediumImageURL(album.images),
-          largeImageURL: largestImageURL(album.images),
-          albumType: album.album_type ?? null,
-          artistSpotifyID: album.artists[0].id,
-        }))
-      )
-      .onConflictDoUpdate({
-        target: playedAlbums.spotifyID,
-        set: {
-          name: sql`excluded.name`,
-          imageURL: sql`excluded.image_url`,
-          largeImageURL: sql`excluded.large_image_url`,
-          albumType: sql`excluded.album_type`,
-          artistSpotifyID: sql`excluded.artist_spotify_id`,
-        },
-      });
+      await tx
+        .insert(playedAlbums)
+        .values(
+          albums.map(album => ({
+            spotifyID: album.id,
+            name: album.name,
+            imageURL: mediumImageURL(album.images),
+            largeImageURL: largestImageURL(album.images),
+            albumType: album.album_type ?? null,
+            artistSpotifyID: album.artists[0].id,
+          }))
+        )
+        .onConflictDoUpdate({
+          target: playedAlbums.spotifyID,
+          set: {
+            name: sql`excluded.name`,
+            imageURL: sql`excluded.image_url`,
+            largeImageURL: sql`excluded.large_image_url`,
+            albumType: sql`excluded.album_type`,
+            artistSpotifyID: sql`excluded.artist_spotify_id`,
+          },
+        });
 
-    await executor
-      .insert(playedTracks)
-      .values(
-        tracks.map(track => ({
-          spotifyID: track.id,
-          name: track.name,
-          durationMs: track.duration_ms,
-          albumSpotifyID: track.album.id,
-          isrc: normaliseISRC(track.external_ids?.isrc),
-          lookedUp: true,
-        }))
-      )
-      .onConflictDoUpdate({
-        target: playedTracks.spotifyID,
-        set: {
-          name: sql`excluded.name`,
-          durationMs: sql`excluded.duration_ms`,
-          albumSpotifyID: sql`excluded.album_spotify_id`,
-          isrc: sql`excluded.isrc`,
-          lookedUp: sql`excluded.looked_up`,
-        },
-      });
+      await tx
+        .insert(playedTracks)
+        .values(
+          tracks.map(track => ({
+            spotifyID: track.id,
+            name: track.name,
+            durationMs: track.duration_ms,
+            albumSpotifyID: track.album.id,
+            isrc: normaliseISRC(track.external_ids?.isrc),
+            lookedUp: true,
+          }))
+        )
+        .onConflictDoUpdate({
+          target: playedTracks.spotifyID,
+          set: {
+            name: sql`excluded.name`,
+            durationMs: sql`excluded.duration_ms`,
+            albumSpotifyID: sql`excluded.album_spotify_id`,
+            isrc: sql`excluded.isrc`,
+            lookedUp: sql`excluded.looked_up`,
+          },
+        });
 
-    await executor
-      .insert(playedTrackArtists)
-      .values(credits)
-      .onConflictDoUpdate({ target: [playedTrackArtists.trackSpotifyID, playedTrackArtists.artistSpotifyID], set: { position: sql`excluded.position` } });
+      await tx
+        .insert(playedTrackArtists)
+        .values(credits)
+        .onConflictDoUpdate({ target: [playedTrackArtists.trackSpotifyID, playedTrackArtists.artistSpotifyID], set: { position: sql`excluded.position` } });
+    });
   }
 
   /** The tracks not looked up yet that Spotify hasn't said it no longer has, with the cover saved for them so far. */
