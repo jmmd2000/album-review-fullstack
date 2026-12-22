@@ -11,8 +11,11 @@ import { getImageColors } from "@/helpers/getImageColors";
 import { BookmarkedAlbumModel } from "../models/BookmarkedAlbum";
 import { ReviewDraftModel } from "@/api/models/ReviewDraft";
 import { GenreModel } from "@/api/models/Genre";
+import { PlayedGroupModel } from "@/api/models/PlayedGroup";
 import { GenreService } from "@/api/services/GenreService";
 import { AppError } from "@/api/AppError";
+import { reportError } from "@/config/errorReporting";
+import { logger } from "@/config/logger";
 import { db, type Executor } from "@/db/client";
 import type { ReceivedReviewData, ReceivedSpotifyAlbum, ReceivedReviewedAlbum } from "@/api/schemas/reviewSchema";
 import type { reviewedArtists } from "@/db/schema";
@@ -61,7 +64,7 @@ export class ReviewService {
     }
 
     // create album, tracks, genres, links and score refresh as one atomic unit
-    return await db.transaction(async tx => {
+    const savedAlbum = await db.transaction(async tx => {
       await ReviewService.saveNewArtists(newArtists, tx);
 
       const album = await AlbumModel.createAlbum(
@@ -132,6 +135,9 @@ export class ReviewService {
 
       return album;
     });
+
+    await ReviewService.groupPlayedCopies();
+    return savedAlbum;
   }
 
   static async deleteAlbum(id: string) {
@@ -154,6 +160,8 @@ export class ReviewService {
 
       await ReviewService.refreshArtists(artistIDs, tx);
     });
+
+    await ReviewService.groupPlayedCopies();
   }
 
   static async updateAlbumReview(data: ReceivedReviewData, albumID: string) {
@@ -270,6 +278,19 @@ export class ReviewService {
     });
 
     return AlbumModel.findBySpotifyID(albumID);
+  }
+
+  /**
+   * Groups the played albums and tracks again, so the listening stats show the review on every copy of the album.
+   * It runs after the review is saved, so a failure here can't undo the review. The next played tracks run groups them again.
+   */
+  private static async groupPlayedCopies() {
+    try {
+      await PlayedGroupModel.groupAll();
+    } catch (error) {
+      logger.error({ err: error }, "Grouping the played copies after a review change failed");
+      reportError(error, { task: "group-played-copies" });
+    }
   }
 
   /** Turns genre names into genre IDs, and creates any genre that doesn't exist yet. */
