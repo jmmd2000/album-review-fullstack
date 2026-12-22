@@ -79,7 +79,8 @@ const OTHER_RECORDING_WORDS = new Set(["live", "vivo", "concert", "unplugged", "
  */
 function isEdition(suffix: string): boolean {
   if (suffix.replace(/’/g, "'").includes("taylor's version")) return false;
-  const words = suffix.split(/[^\p{L}\p{N}]+/u);
+  // "bonus live tracks" and "live bonus tracks" come with the album itself, so the words beside "bonus" don't count
+  const words = suffix.replace(/(\w+ )?bonus( \w+)?/g, " ").split(/[^\p{L}\p{N}]+/u);
   return !words.some(word => OTHER_RECORDING_WORDS.has(word));
 }
 

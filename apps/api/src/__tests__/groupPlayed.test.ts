@@ -85,6 +85,12 @@ test("a suffix that only contains one of those words inside a longer word is an 
   expect(sameAlbumName("Stoney", "Stoney (Democracy Edition)")).toBe(true);
 });
 
+test("an edition with bonus live tracks joins the album, and a live album with bonus tracks doesn't", () => {
+  expect(sameAlbumName("Stoney", "Stoney (International Package with bonus live tracks)")).toBe(true);
+  expect(sameAlbumName("Stoney", "Stoney (Deluxe) [Live Bonus Tracks]")).toBe(true);
+  expect(sameAlbumName("Stoney", "Stoney (Live) [Bonus Tracks]")).toBe(false);
+});
+
 test("a live album's own deluxe edition joins the live album", () => {
   expect(sameAlbumName("Stoney (Live)", "Stoney (Live) [Deluxe]")).toBe(true);
 });
