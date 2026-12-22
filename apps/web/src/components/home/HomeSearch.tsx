@@ -10,6 +10,7 @@ import { morphProps } from "@/lib/coverMorph";
 import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ScoreChip } from "@/components/ui/ScoreChip";
+import field from "@/styles/field.module.css";
 import styles from "./HomeSearch.module.css";
 
 import type { KeyboardEvent } from "react";
@@ -109,7 +110,7 @@ export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
           <MagnifyingGlassIcon className={styles.icon} weight="bold" aria-hidden="true" />
           <Autocomplete.Input
             ref={inputRef}
-            className={styles.input}
+            className={`${field.field} ${styles.input}`}
             type="search"
             aria-label="Search albums and artists"
             placeholder={`Search ${plural(albumCount, "album")} and ${plural(artistCount, "artist")}`}

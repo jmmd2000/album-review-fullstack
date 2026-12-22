@@ -1,27 +1,13 @@
 .input {
   min-width: 0;
   padding: 11px 14px;
-  border-radius: var(--radius-control);
-  background: var(--colour-panel);
-  color: var(--colour-foreground);
-  transition: box-shadow var(--duration-quick) var(--ease-out);
-
-  &::placeholder {
-    color: var(--colour-text-muted);
-  }
-
-  /* a soft ring instead of the global outline, so the field doesn't jump */
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--border-thick) var(--colour-text-faint);
-  }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
-  /* The browser draws its own clear button on search fields, so it's redrawn as Phosphor's X in our colours */
+  /* The browser draws its own clear button on search fields, so it's redrawn as Phosphor's X in the site's colours */
   &::-webkit-search-cancel-button {
     appearance: none;
     width: 14px;

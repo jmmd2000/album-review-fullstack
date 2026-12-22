@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { genreKey, hasGenre, pickerRows, splitMatch } from "@/lib/genrePicker";
+import field from "@/styles/field.module.css";
 import listbox from "@/styles/listbox.module.css";
 import tap from "@/styles/tapArea.module.css";
 import styles from "./GenreChips.module.css";
@@ -108,7 +109,7 @@ export function GenreChips({ genres, options, suggestions, onChange }: GenreChip
         autoHighlight={firstRowStartsWithText}
         openOnInputClick
       >
-        <Combobox.Input className={styles.input} placeholder="Add a genre" aria-label="Add a genre" onKeyDown={stopSubmit} />
+        <Combobox.Input className={`${field.field} ${styles.input}`} placeholder="Add a genre" aria-label="Add a genre" onKeyDown={stopSubmit} />
         <Combobox.Portal>
           <Combobox.Positioner className={`${listbox.positioner} ${styles.positioner}`} sideOffset={6}>
             <Combobox.Popup className={listbox.popup}>

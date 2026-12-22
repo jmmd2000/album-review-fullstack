@@ -3,6 +3,7 @@ import { Toolbar } from "@base-ui/react/toolbar";
 import { formatSelection, linkAlbumSelection } from "@/lib/reviewForm";
 import { toast } from "@/lib/toast";
 import { AlbumLinkPicker } from "@/components/form/AlbumLinkPicker";
+import field from "@/styles/field.module.css";
 import styles from "./ReviewTextInput.module.css";
 
 import type { TextFormat } from "@/lib/reviewForm";
@@ -80,7 +81,7 @@ export function ReviewTextInput({ value, onChange }: ReviewTextInputProps) {
           returnFocusTo={textareaRef}
         />
       </Toolbar.Root>
-      <textarea id="review-text" ref={textareaRef} className={styles.text} value={value} onChange={event => onChange(event.currentTarget.value)} />
+      <textarea id="review-text" ref={textareaRef} className={`${field.field} ${styles.text}`} value={value} onChange={event => onChange(event.currentTarget.value)} />
     </div>
   );
 }

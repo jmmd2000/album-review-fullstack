@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/lib/toast";
+import field from "@/styles/field.module.css";
 import styles from "./JobIntervalSelect.module.css";
 
 import type { InferResponseType } from "hono/client";
@@ -41,7 +42,13 @@ export function JobIntervalSelect({ job, title, intervalDays }: JobIntervalSelec
   const options = INTERVAL_OPTIONS.some(option => option.days === intervalDays) ? INTERVAL_OPTIONS : [...INTERVAL_OPTIONS, { days: intervalDays, label: labelFor(intervalDays) }];
 
   return (
-    <select className={styles.select} aria-label={`How often ${title.toLowerCase()} run`} value={intervalDays} disabled={save.isPending} onChange={event => save.mutate(Number(event.target.value))}>
+    <select
+      className={`${field.field} ${styles.select}`}
+      aria-label={`How often ${title.toLowerCase()} run`}
+      value={intervalDays}
+      disabled={save.isPending}
+      onChange={event => save.mutate(Number(event.target.value))}
+    >
       {options.map(option => (
         <option key={option.days} value={option.days}>
           {option.label}

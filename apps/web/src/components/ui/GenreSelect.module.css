@@ -87,18 +87,6 @@
   width: 100%;
   margin-bottom: 6px;
   padding: 10px 12px;
-  border-radius: var(--radius-control);
-  background: var(--colour-background);
-  color: var(--colour-foreground);
-
-  &::placeholder {
-    color: var(--colour-text-muted);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 var(--border-thick) var(--colour-text-faint);
-  }
 }
 
 .item {

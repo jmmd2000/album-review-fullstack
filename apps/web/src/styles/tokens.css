@@ -5,6 +5,9 @@
   --colour-panel: light-dark(oklch(0.93 0.004 250), oklch(0.235 0.007 70));
   --colour-panel-strong: light-dark(oklch(0.89 0.005 250), oklch(0.28 0.008 70));
   --colour-panel-translucent: light-dark(oklch(0.99 0.002 250 / 0.66), oklch(0.235 0.007 70 / 0.7));
+  --colour-field: light-dark(oklch(0.995 0.001 250), var(--colour-panel));
+  /* At least 3:1 against both the page and a panel */
+  --colour-field-edge: light-dark(oklch(0.2 0.01 260 / 0.54), oklch(0.94 0.008 85 / 0.42));
   --colour-foreground: light-dark(oklch(0.2 0.01 260), oklch(0.94 0.008 85));
   --colour-text-muted: light-dark(oklch(0.2 0.01 260 / 0.62), oklch(0.94 0.008 85 / 0.6));
   --colour-text-faint: light-dark(oklch(0.2 0.01 260 / 0.14), oklch(0.94 0.008 85 / 0.16));

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
+import field from "@/styles/field.module.css";
 import listbox from "@/styles/listbox.module.css";
 import tap from "@/styles/tapArea.module.css";
 import styles from "./GenreSelect.module.css";
@@ -44,7 +45,7 @@ export function GenreSelect({ genres, selected, onChange, variant = "text" }: Ge
       <Combobox.Portal>
         <Combobox.Positioner className={listbox.positioner} align={isChip ? "start" : "end"} sideOffset={isChip ? 8 : 14} alignOffset={isChip ? 0 : -12}>
           <Combobox.Popup className={`${listbox.popup} ${styles.menu}`} aria-label="Genres">
-            <Combobox.Input className={styles.search} placeholder="Find a genre" aria-label="Find a genre" />
+            <Combobox.Input className={`${field.field} ${styles.search}`} placeholder="Find a genre" aria-label="Find a genre" />
             <Combobox.Empty className={listbox.empty}>No genre called that.</Combobox.Empty>
             <Combobox.List className={listbox.list}>
               {(genre: GenreCount) => (
