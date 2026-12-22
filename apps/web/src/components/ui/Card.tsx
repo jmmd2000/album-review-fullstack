@@ -27,7 +27,7 @@ interface CardProps {
 
 /**
  * The one card for albums and artists: a square cover, then the title and
- * subtitle with the score chip beside them. It's a list item, so it goes in a CardGrid.
+ * subtitle, with the score chip beside them when there is a score. It's a list item, so it goes in a CardGrid.
  */
 export function Card({ link, title, subtitle, score, images, rank, shade, action, morph }: CardProps) {
   const image = images[1] ?? images[0];
@@ -50,7 +50,7 @@ export function Card({ link, title, subtitle, score, images, rank, shade, action
           {rank !== undefined && <span className={styles.rank}>#{rank}</span>}
         </div>
         <div className={styles.caption}>
-          <span>
+          <span className={styles.text}>
             <span className={styles.title} title={title}>
               {title}
             </span>

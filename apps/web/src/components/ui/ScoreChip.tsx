@@ -4,21 +4,23 @@ import { tierFillVar } from "@/lib/tierColours";
 import styles from "./ScoreChip.module.css";
 
 interface ScoreChipProps {
-  /** The score out of 100, or null when there isn't one yet */
+  /** The score out of 100. Null or 0 means there isn't one. */
   score: number | null;
 }
 
 /**
- * A score on a solid chip of its tier colour. No score shows a dash on the Unrated grey.
+ * A score on a solid chip of its tier colour. Without a score there is no chip.
  * A Perfect chip glints three times, 8 seconds apart, once it first comes into view, and again whenever its link is hovered or focused.
  */
 export function ScoreChip({ score }: ScoreChipProps) {
   const tier = scoreTier(score);
   const { chipRef, seen } = useSeenOnce(tier === "Perfect");
 
+  if (score === null || tier === "Unrated") return null;
+
   return (
     <span ref={chipRef} className={styles.chip} style={{ backgroundColor: tierFillVar(tier) }} title={tier} data-tier={tier} data-glint={seen || undefined} data-on-tier="">
-      {score === null ? "-" : Math.ceil(score)}
+      {Math.ceil(score)}
     </span>
   );
 }

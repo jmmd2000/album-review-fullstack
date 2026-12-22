@@ -25,9 +25,9 @@ test("a score-excluded artist shows as unrated", async ({ page }) => {
 
   await page.goto("/artists");
 
-  // An unrated artist has no rank, and its score chip is the Unrated dash
   const card = cardFor(page, excluded.name);
-  await expect(card.getByTitle("Unrated")).toHaveText("-");
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-tier]")).toHaveCount(0);
   await expect(card).not.toContainText("#");
 });
 
