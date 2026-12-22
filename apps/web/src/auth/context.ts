@@ -5,6 +5,8 @@ export interface AuthContextType {
   isPending: boolean;
   login: (password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Reads the login status again when the error is the API's answer to someone who isn't logged in */
+  checkLogin: (error: unknown) => void;
 }
 
 /**

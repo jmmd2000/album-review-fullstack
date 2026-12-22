@@ -1,14 +1,11 @@
 import { useRef, useState } from "react";
-import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { LockKeyIcon, LockKeyOpenIcon } from "@phosphor-icons/react";
 import { useAuth } from "@/auth/useAuth";
-import { ApiError } from "@/lib/client";
 import { toast } from "@/lib/toast";
 import { useDismiss } from "@/hooks/useDismiss";
-import { Button } from "@/components/ui/Button";
+import { LoginForm } from "@/components/admin/LoginForm";
 import { IconButton } from "@/components/ui/IconButton";
-import { Input } from "@/components/ui/Input";
 import styles from "./AdminMenu.module.css";
 
 const ADMIN_LINKS = [
@@ -19,13 +16,9 @@ const ADMIN_LINKS = [
 
 /** The lock button in the nav: a password field when signed out, the admin links when signed in. */
 export function AdminMenu() {
-  const { isAdmin, login, logout } = useAuth();
+  const { isAdmin, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
-
-  const { mutate, isPending, isError, error } = useMutation({
-    mutationFn: (password: string) => login(password),
-  });
 
   useDismiss(wrapperRef, () => setOpen(false));
 
@@ -69,25 +62,7 @@ export function AdminMenu() {
               </div>
             </nav>
           ) : (
-            <form
-              className={styles.form}
-              onSubmit={event => {
-                event.preventDefault();
-                const form = event.currentTarget;
-                const password = new FormData(form).get("password");
-                if (typeof password !== "string" || password === "") return;
-                mutate(password, { onSuccess: () => form.reset() });
-              }}
-            >
-              <label className={styles.label} htmlFor="admin-password">
-                Password
-              </label>
-              <Input id="admin-password" name="password" type="password" autoFocus />
-              <Button type="submit" variant="primary" disabled={isPending}>
-                Log in
-              </Button>
-              {isError && <p className={styles.error}>{error instanceof ApiError ? error.message : "Login failed"}</p>}
-            </form>
+            <LoginForm autoFocus />
           )}
         </div>
       )}

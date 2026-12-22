@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { queryOptions, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, redirect, useCanGoBack, useNavigate, useRouter } from "@tanstack/react-router";
 import { ApiError, client, handle, handleVoid } from "@/lib/client";
+import { useAuth } from "@/auth/useAuth";
 import { notFoundOn404 } from "@/lib/notFoundOn404";
 import { queryKeys } from "@/lib/queryKeys";
 import { toReviewPayload } from "@/lib/reviewForm";
@@ -60,7 +61,7 @@ export const Route = createFileRoute("/albums/$albumID/create")({
 
 function RouteComponent() {
   return (
-    <AdminOnly>
+    <AdminOnly keepOpen>
       <CreateReview />
     </AdminOnly>
   );
@@ -76,6 +77,7 @@ function CreateReview() {
   const navigate = useNavigate();
   const router = useRouter();
   const canGoBack = useCanGoBack();
+  const { checkLogin } = useAuth();
 
   const save = useMutation({
     mutationFn: (values: ReviewFormValues) => handleVoid(client.api.albums.create.$post({ json: { ...toReviewPayload(values), album } })),
@@ -112,8 +114,11 @@ function CreateReview() {
           },
           { init: { keepalive } }
         )
-      ),
-    [albumID, album]
+      ).catch((error: unknown) => {
+        checkLogin(error);
+        throw error;
+      }),
+    [albumID, album, checkLogin]
   );
   const autosave = useDraftAutosave(saveDraft);
 
