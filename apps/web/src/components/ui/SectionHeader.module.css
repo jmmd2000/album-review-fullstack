@@ -1,7 +1,7 @@
 .shell {
   width: 100%;
   max-width: var(--page-width);
-  margin: 0 auto 28px;
+  margin: 0 auto var(--space-4);
   padding-inline: var(--page-gutter);
 }
 
@@ -11,8 +11,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 20px;
-  padding-bottom: 14px;
-  border-bottom: var(--border-thin) solid var(--colour-divider);
 }
 
 .title {
