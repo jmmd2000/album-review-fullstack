@@ -84,8 +84,12 @@ export const Route = createFileRoute("/artists/")({
     orderBy: search.orderBy,
     order: search.order,
   }),
-  loader: async ({ deps: { page, search, orderBy, order }, context }) => {
-    return context.queryClient.ensureQueryData(artistQueryOptions({ page, search, orderBy, order }));
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps: { page, search, orderBy, order }, context }) => {
+      return context.queryClient.ensureQueryData(artistQueryOptions({ page, search, orderBy, order }));
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,

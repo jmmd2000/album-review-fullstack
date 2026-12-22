@@ -92,8 +92,12 @@ export const Route = createFileRoute("/albums/")({
     order: search.order,
     genres: search.genres === "" ? [] : search.genres.split(","),
   }),
-  loader: async ({ deps, context }) => {
-    return context.queryClient.ensureQueryData(albumQueryOptions(deps));
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps, context }) => {
+      return context.queryClient.ensureQueryData(albumQueryOptions(deps));
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,

@@ -9,6 +9,7 @@ import { client, handle } from "@/lib/client";
 import { loadPageQuery } from "@/lib/loadPageQuery";
 import { notFoundOn404 } from "@/lib/notFoundOn404";
 import { coverColourStyle } from "@/lib/coverColours";
+import { albumsListPlace } from "@/lib/albumsListPlace";
 import { morphProps, preloadImage } from "@/lib/coverMorph";
 import { useAuth } from "@/auth/useAuth";
 import { AlbumBackdrop } from "@/components/album/AlbumBackdrop";
@@ -98,6 +99,7 @@ function RouteComponent() {
     enabled: isAdmin,
   });
   const plays = listening.data ?? null;
+  const listPlace = albumsListPlace();
 
   return (
     <div className={`${coverColours.coverColours} ${styles.page}`} style={coverColourStyle(album.colors ?? [])}>
@@ -105,7 +107,7 @@ function RouteComponent() {
       <CoverHighlight colours={album.colors ?? []} />
       <CoverToolbar colours={album.colors ?? []} />
       <div className={styles.links}>
-        <Link to="/albums" className={styles.link}>
+        <Link to="/albums" search={listPlace?.search} state={{ scrollKey: listPlace?.scrollKey }} className={styles.link}>
           <ArrowLeftIcon weight="bold" aria-hidden="true" /> Albums
         </Link>
         {isAdmin && (

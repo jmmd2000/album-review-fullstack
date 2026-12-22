@@ -66,8 +66,12 @@ export const Route = createFileRoute("/bookmarks/")({
   search: { middlewares: [stripSearchParams(defaultSearch)] },
   loaderDeps: ({ search }) => search,
   // Prefetch, because it doesn't throw. The list needs admin, and visitors should see the log in note, not an error
-  loader: async ({ deps, context }) => {
-    await Promise.all([context.queryClient.prefetchQuery(bookmarksQueryOptions(deps)), context.queryClient.prefetchQuery(draftsQueryOptions)]);
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps, context }) => {
+      await Promise.all([context.queryClient.prefetchQuery(bookmarksQueryOptions(deps)), context.queryClient.prefetchQuery(draftsQueryOptions)]);
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
