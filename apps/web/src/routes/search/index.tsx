@@ -4,6 +4,8 @@ import { z } from "zod";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { albumIDFromLink } from "@/lib/spotifyLink";
+import { describeResults } from "@/lib/describeResults";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { AlbumCard } from "@/components/album/AlbumCard";
 import { BookmarkButton } from "@/components/album/BookmarkButton";
@@ -150,6 +152,8 @@ function Discover() {
 function SearchResults({ query }: { query: string }) {
   const { data, hasNextPage, fetchNextPage, isFetchingNextPage } = useSuspenseInfiniteQuery(searchQueryOptions(query));
   const albums = data.pages.flatMap(page => page.albums);
+
+  useAnnouncement(isFetchingNextPage ? "Loading" : describeResults({ count: albums.length, noun: "album", search: query }), { onArrival: true });
 
   if (albums.length === 0) return <PageState title="Nothing on Spotify matches that" detail="Check the spelling, or search for the artist instead." />;
 

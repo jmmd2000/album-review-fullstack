@@ -20,17 +20,29 @@ export function AdminMenu() {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
-  useDismiss(wrapperRef, () => setOpen(false));
+  const buttonRef = useRef<HTMLButtonElement>(null);
+
+  const close = () => {
+    if (!open) return;
+    setOpen(false);
+    // Waits for the menu to go and for a click outside it to land. A control that was clicked, or a new page's heading, keeps the focus.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) buttonRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  useDismiss(wrapperRef, close);
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
       <IconButton
+        ref={buttonRef}
         className={styles.key}
         aria-label="Admin"
         aria-expanded={open}
         aria-controls="admin-menu"
         data-signed-in={isAdmin ? "true" : undefined}
-        onClick={() => setOpen(previous => !previous)}
+        onClick={() => (open ? close() : setOpen(true))}
       >
         {isAdmin ? <LockKeyOpenIcon weight="bold" aria-hidden="true" /> : <LockKeyIcon weight="bold" aria-hidden="true" />}
       </IconButton>
@@ -42,7 +54,7 @@ export function AdminMenu() {
               <ul className={styles.links}>
                 {ADMIN_LINKS.map(link => (
                   <li key={link.to}>
-                    <Link to={link.to} className={styles.link} onClick={() => setOpen(false)}>
+                    <Link to={link.to} className={styles.link} onClick={close}>
                       {link.label}
                     </Link>
                   </li>
@@ -54,7 +66,7 @@ export function AdminMenu() {
                   className={styles.logout}
                   onClick={() => {
                     logout().catch(() => toast.error("You couldn't be logged out. Try again."));
-                    setOpen(false);
+                    close();
                   }}
                 >
                   Log out
@@ -62,7 +74,7 @@ export function AdminMenu() {
               </div>
             </nav>
           ) : (
-            <LoginForm autoFocus />
+            <LoginForm autoFocus onLogin={() => buttonRef.current?.focus()} />
           )}
         </div>
       )}

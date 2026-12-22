@@ -10,14 +10,18 @@ import type { FormEvent } from "react";
 
 interface LoginFormProps {
   autoFocus?: boolean;
+  /** Runs after a login, before the form leaves the page */
+  onLogin?: () => void;
 }
 
 /** The admin's password field and its Log in button. */
-export function LoginForm({ autoFocus }: LoginFormProps) {
+export function LoginForm({ autoFocus, onLogin }: LoginFormProps) {
   const { login } = useAuth();
   const passwordID = useId();
+  const errorID = useId();
   const { mutate, isPending, isError, error } = useMutation({
     mutationFn: (password: string) => login(password),
+    onSuccess: onLogin,
   });
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -25,7 +29,11 @@ export function LoginForm({ autoFocus }: LoginFormProps) {
     const form = event.currentTarget;
     const password = new FormData(form).get("password");
     if (typeof password !== "string" || password === "") return;
-    mutate(password, { onSuccess: () => form.reset() });
+    mutate(password, {
+      onSuccess: () => form.reset(),
+      // The Log in button loses the focus while it is disabled
+      onError: () => form.querySelector("input")?.focus(),
+    });
   };
 
   return (
@@ -33,12 +41,20 @@ export function LoginForm({ autoFocus }: LoginFormProps) {
       <label className={styles.label} htmlFor={passwordID}>
         Password
       </label>
-      <Input id={passwordID} name="password" type="password" autoComplete="current-password" autoFocus={autoFocus} />
+      <Input
+        id={passwordID}
+        name="password"
+        type="password"
+        autoComplete="current-password"
+        autoFocus={autoFocus}
+        aria-invalid={isError || undefined}
+        aria-describedby={isError ? errorID : undefined}
+      />
       <Button type="submit" variant="primary" disabled={isPending}>
         Log in
       </Button>
       {isError && (
-        <p className={styles.error} role="alert">
+        <p id={errorID} className={styles.error} role="alert">
           {error instanceof ApiError ? error.message : "Login failed"}
         </p>
       )}

@@ -8,6 +8,8 @@ import { socialMeta } from "@/lib/socialMeta";
 import { client, handle } from "@/lib/client";
 import { groupBySeparator, letterSeparator, scoreSeparator } from "@/lib/separators";
 import { useListControls } from "@/hooks/useListControls";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
+import { describeResults } from "@/lib/describeResults";
 import { useAuth } from "@/auth/useAuth";
 import { describeSortedAmount } from "@/lib/listening";
 import { isListeningSort, isRefusedListeningSort, withoutSort } from "@/lib/listeningSort";
@@ -159,6 +161,8 @@ function ArtistsList() {
   const { isAdmin } = useAuth();
 
   const { search } = useListControls({ navigate });
+  useAnnouncement(describeResults({ count: data.totalCount, noun: "artist", search: options.search }));
+
   const { orderBy, order } = options;
   const firstPosition = (options.page - 1) * PAGE_SIZE;
   const showPosition = isRankingSort(orderBy);

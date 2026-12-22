@@ -33,6 +33,19 @@ const listeningQueryOptions = queryOptions({
 });
 
 export const Route = createFileRoute("/settings/")({
+  // Prefetch, because it doesn't throw. The settings need admin, and visitors should see the log in note, not an error
+  loader: {
+    // Waits for the settings before the page shows, so its heading is there to take the focus
+    staleReloadMode: "blocking",
+    handler: async ({ context }) => {
+      await Promise.all([
+        context.queryClient.prefetchQuery(lastRunsQueryOptions),
+        context.queryClient.prefetchQuery(jobResultsQueryOptions),
+        context.queryClient.prefetchQuery(jobIntervalsQueryOptions),
+        context.queryClient.prefetchQuery(listeningQueryOptions),
+      ]);
+    },
+  },
   component: RouteComponent,
   head: () => ({
     meta: [{ title: "Settings" }],

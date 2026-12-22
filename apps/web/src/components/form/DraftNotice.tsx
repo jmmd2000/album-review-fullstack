@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
 import { AlertDialog } from "@base-ui/react/alert-dialog";
+import { announce } from "@/lib/announcer";
 import { savedAgo } from "@/lib/reviewDraft";
 import { Button } from "@/components/ui/Button";
 import dialogStyles from "@/styles/dialog.module.css";
 import styles from "./DraftNotice.module.css";
 
 import type { DraftSaveStatus } from "@/hooks/useDraftAutosave";
+
+const DRAFT_FAILED = "The draft couldn't be saved. It tries again on your next change.";
 
 /** The time now, updated every 30 seconds, so "saved 2 min ago" stays right. */
 function useNow(): Date {
@@ -46,7 +49,7 @@ export function DraftNotice({ savedAt, loaded, onDiscard }: DraftNoticeProps) {
   };
 
   return (
-    <div className={styles.notice} role="status">
+    <div className={styles.notice}>
       <p>{loaded ? `Loaded your draft, saved ${savedAgo(savedAt, now)}.` : `This album has a draft from ${savedAgo(savedAt, now)} that can't be loaded into the form.`}</p>
       <AlertDialog.Root
         open={open}
@@ -85,11 +88,14 @@ export function DraftNotice({ savedAt, loaded, onDiscard }: DraftNoticeProps) {
 /** The line next to Save that says when the draft last saved, or that the last save failed. */
 export function DraftStatus({ status }: { status: DraftSaveStatus }) {
   const now = useNow();
+
+  // Each save has a new status, and the time in the visible line changes between saves
+  useEffect(() => {
+    if (status.state === "saved") announce("Draft saved");
+    if (status.state === "failed") announce(DRAFT_FAILED);
+  }, [status]);
+
   if (status.state === "idle") return null;
 
-  return (
-    <p className={status.state === "failed" ? styles.failed : styles.status} role="status">
-      {status.state === "saved" ? `Draft saved ${savedAgo(status.at, now)}` : "The draft couldn't be saved. It tries again on your next change."}
-    </p>
-  );
+  return <p className={status.state === "failed" ? styles.failed : styles.status}>{status.state === "saved" ? `Draft saved ${savedAgo(status.at, now)}` : DRAFT_FAILED}</p>;
 }

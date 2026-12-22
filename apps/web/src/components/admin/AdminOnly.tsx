@@ -17,6 +17,6 @@ export function AdminOnly({ keepOpen = false, children }: AdminOnlyProps) {
   if (isAdmin && !wasAdmin) setWasAdmin(true);
 
   if (isPending) return null;
-  if (!isAdmin && !(keepOpen && wasAdmin)) return <PageState title="Log in to see this page" detail="Use the lock at the top of the page." />;
+  if (!isAdmin && !(keepOpen && wasAdmin)) return <PageState isWholePage role="status" title="Log in to see this page" detail="Use the lock at the top of the page." />;
   return children;
 }

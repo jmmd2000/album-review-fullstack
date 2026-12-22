@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/Toaster";
 import { isLoaderError, reportBrowserError, startBrowserErrorReporting } from "@/lib/browserErrorReporting";
 import { scrollKeyFor, trackAlbumsListPlace } from "@/lib/albumsListPlace";
 import { measureLandings, prepareMorph } from "@/lib/coverMorph";
+import { focusPageHeading, opensAnotherPage } from "@/lib/pageFocus";
 
 // The server puts this on every inline script it writes, and the content security policy allows only that value.
 // The browser has nothing to write, so it gets no nonce.
@@ -53,6 +54,9 @@ export function getRouter() {
   if (!router.isServer) {
     startBrowserErrorReporting();
     router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => trackAlbumsListPlace(fromLocation, toLocation));
+    router.subscribe("onRendered", ({ fromLocation, toLocation }) => {
+      if (opensAnotherPage(fromLocation, toLocation)) focusPageHeading();
+    });
     // Only a route can have an onError, and it runs for loaders that run in the browser. So each route gets the same one.
     for (const route of Object.values(router.routesById)) route.options.onError = reportBrowserError;
   }

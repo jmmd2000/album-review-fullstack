@@ -1,7 +1,7 @@
-import type { InputHTMLAttributes } from "react";
+import type { ComponentProps } from "react";
 import styles from "./Input.module.css";
 
-interface InputProps extends InputHTMLAttributes<HTMLInputElement> {}
+interface InputProps extends ComponentProps<"input"> {}
 
 export function Input({ className, ...props }: InputProps) {
   const classes = [styles.input, className].filter(Boolean).join(" ");

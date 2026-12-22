@@ -42,8 +42,8 @@ export function AlbumArtistsField({ artists, creditedIDs, scoreIDs, onChange }: 
             {photo ? <img src={photo.url} alt="" width={40} height={40} /> : <span className={styles.photo} />}
             <span className={styles.name}>{artist.name}</span>
             <div className={styles.options}>
-              <Checkbox label="Credited" checked={credited} onChange={checked => setCredited(artist.spotifyID, checked)} />
-              {credited && <Checkbox label="Counts towards their score" checked={scoreIDs.includes(artist.spotifyID)} onChange={checked => setCounts(artist.spotifyID, checked)} />}
+              <Checkbox label="Credited" about={artist.name} checked={credited} onChange={checked => setCredited(artist.spotifyID, checked)} />
+              {credited && <Checkbox label="Counts towards their score" about={artist.name} checked={scoreIDs.includes(artist.spotifyID)} onChange={checked => setCounts(artist.spotifyID, checked)} />}
             </div>
           </li>
         );

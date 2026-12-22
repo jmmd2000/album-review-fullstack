@@ -11,7 +11,7 @@
     color: var(--colour-foreground);
   }
 
-  &:disabled {
+  &[aria-disabled="true"] {
     cursor: wait;
   }
 }

@@ -1,3 +1,4 @@
+import { focusPageHeading } from "@/lib/pageFocus";
 import { LoginForm } from "@/components/admin/LoginForm";
 import styles from "./LoginNotice.module.css";
 
@@ -8,7 +9,7 @@ export function LoginNotice() {
       <p className={styles.text} role="alert">
         Log in to save this review.
       </p>
-      <LoginForm />
+      <LoginForm onLogin={focusPageHeading} />
     </div>
   );
 }

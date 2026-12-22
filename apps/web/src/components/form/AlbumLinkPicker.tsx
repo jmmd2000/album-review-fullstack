@@ -1,8 +1,11 @@
 import { useState } from "react";
 import { Popover } from "@base-ui/react/popover";
+import { Toolbar } from "@base-ui/react/toolbar";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
+import { describeResults } from "@/lib/describeResults";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import styles from "./AlbumLinkPicker.module.css";
 
@@ -23,11 +26,11 @@ interface AlbumLinkPickerProps {
   returnFocusTo: RefObject<HTMLElement | null>;
 }
 
-/** The review toolbar's Album button. It opens a search of reviewed albums, and picking one links the selected text to it. */
+/** The review toolbar's Album button, which has to be inside a Toolbar.Root. It opens a search of reviewed albums, and picking one links the selected text to it. */
 export function AlbumLinkPicker({ selectedText, onOpenRequest, onClose, onPick, returnFocusTo }: AlbumLinkPickerProps) {
   return (
     <Popover.Root open={selectedText !== null} onOpenChange={open => (open ? onOpenRequest() : onClose())}>
-      <Popover.Trigger className={styles.trigger}>Album</Popover.Trigger>
+      <Toolbar.Button render={<Popover.Trigger className={styles.trigger} />}>Album</Toolbar.Button>
       <Popover.Portal>
         <Popover.Positioner className={styles.positioner} side="bottom" align="start" sideOffset={8}>
           <Popover.Popup className={styles.popup} finalFocus={returnFocusTo}>
@@ -54,6 +57,16 @@ function AlbumSearch({ initialText, onPick }: AlbumSearchProps) {
     placeholderData: keepPreviousData,
   });
   const albums = text.trim() === "" ? [] : (results.data?.albums ?? []).slice(0, RESULT_LIMIT);
+  // The list keeps the last albums while the next ones load, so this says whether they are for the current text
+  const isSettled = results.isSuccess && !results.isPlaceholderData && search !== "" && search === text.trim();
+
+  function getStatus(): string | null {
+    if (results.isError) return "The search isn't working. Try again.";
+    if (isSettled && albums.length === 0) return "No reviewed album matches that.";
+    return null;
+  }
+  const status = getStatus();
+  useAnnouncement(status ?? (isSettled ? describeResults({ count: albums.length, noun: "album" }) : null), { onArrival: true });
 
   return (
     <div className={styles.search}>
@@ -92,8 +105,7 @@ function AlbumSearch({ initialText, onPick }: AlbumSearchProps) {
           })}
         </ul>
       )}
-      {results.isSuccess && search === text.trim() && albums.length === 0 && text.trim() !== "" && <p className={styles.status}>No reviewed album matches that.</p>}
-      {results.isError && <p className={styles.status}>The search isn&apos;t working. Try again.</p>}
+      {status && <p className={styles.status}>{status}</p>}
     </div>
   );
 }
