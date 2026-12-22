@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import { queryOptions, useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
@@ -12,10 +11,12 @@ import { coverColourStyle } from "@/lib/coverColours";
 import { albumsListPlace } from "@/lib/albumsListPlace";
 import { morphProps, preloadImage } from "@/lib/coverMorph";
 import { useAuth } from "@/auth/useAuth";
+import { useElementHeight } from "@/hooks/useElementHeight";
 import { AlbumBackdrop } from "@/components/album/AlbumBackdrop";
 import { CoverHighlight } from "@/components/album/CoverHighlight";
 import { CoverToolbar } from "@/components/album/CoverToolbar";
-import { AlbumInfoPanel } from "@/components/album/AlbumInfoPanel";
+import { AlbumFacts } from "@/components/album/AlbumFacts";
+import { AlbumHeading } from "@/components/album/AlbumHeading";
 import { ReviewContent } from "@/components/album/ReviewContent";
 import { DeleteReviewDialog } from "@/components/album/DeleteReviewDialog";
 import { AlbumRail } from "@/components/album/AlbumRail";
@@ -27,6 +28,8 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import coverColours from "@/styles/coverColours.module.css";
 import tap from "@/styles/tapArea.module.css";
 import styles from "./index.module.css";
+
+import type { CSSProperties } from "react";
 
 async function fetchAlbumReview(albumSpotifyID: string) {
   return handle(client.api.albums[":albumID"].$get({ param: { albumID: albumSpotifyID }, query: {} }));
@@ -91,7 +94,7 @@ function RouteComponent() {
   const { album, artists, tracks, albumGenres, linkedAlbums } = data;
   const { data: related } = useSuspenseQuery(relatedQueryOptions(albumID));
   const { isAdmin } = useAuth();
-  const panelsRef = useRef<HTMLDivElement>(null);
+  const [factsRef, factsHeight] = useElementHeight<HTMLDivElement>();
   const cover = album.imageURLs[0];
   // Only the admin's listening shows, so visitors never ask for it
   const listening = useQuery({
@@ -103,9 +106,15 @@ function RouteComponent() {
   const plays = isAdmin ? (listening.data ?? null) : null;
   const listPlace = albumsListPlace();
 
+  const pageStyle: CSSProperties = {
+    ...coverColourStyle(album.colors ?? []),
+    // The cover makes room for the facts and genres under it, so both fit on a short screen
+    ...(factsHeight !== null && { "--facts-height": `${factsHeight}px` }),
+  };
+
   return (
-    <div className={`${coverColours.coverColours} ${styles.page}`} style={coverColourStyle(album.colors ?? [])}>
-      <AlbumBackdrop until={panelsRef} />
+    <div className={`${coverColours.coverColours} ${styles.page}`} style={pageStyle}>
+      <AlbumBackdrop />
       <CoverHighlight colours={album.colors ?? []} />
       <CoverToolbar colours={album.colors ?? []} />
       <div className={styles.links}>
@@ -122,17 +131,25 @@ function RouteComponent() {
         )}
       </div>
       <section className={styles.showcase}>
-        {cover && <img className={styles.cover} src={cover.url} alt={`${album.name} cover`} width={cover.width} height={cover.height} {...morphProps("album", album.spotifyID)} />}
-        <div className={styles.column}>
-          <div ref={panelsRef} className={styles.panels}>
-            <AlbumInfoPanel
-              album={album}
-              artists={artists}
-              genres={albumGenres ?? []}
-              listening={isAdmin ? { plays: plays?.plays ?? null, minutes: plays?.minutes ?? null, firstPlayedAt: plays?.firstPlayedAt ?? null } : undefined}
-            />
-            {album.reviewContent && <ReviewContent content={album.reviewContent} linkedAlbums={linkedAlbums} />}
+        {cover ? (
+          <img className={styles.cover} src={cover.url} alt={`${album.name} cover`} width={cover.width} height={cover.height} {...morphProps("album", album.spotifyID)} />
+        ) : (
+          <div className={`${styles.cover} ${styles.missing}`} aria-hidden="true">
+            {album.name.charAt(0)}
           </div>
+        )}
+        <div className={styles.verdict}>
+          <AlbumHeading album={album} artists={artists} />
+          {album.reviewContent && <ReviewContent content={album.reviewContent} linkedAlbums={linkedAlbums} />}
+        </div>
+        <div ref={factsRef} className={styles.facts}>
+          <AlbumFacts
+            album={album}
+            genres={albumGenres ?? []}
+            listening={isAdmin ? { plays: plays?.plays ?? null, minutes: plays?.minutes ?? null, firstPlayedAt: plays?.firstPlayedAt ?? null } : undefined}
+          />
+        </div>
+        <div className={styles.tracks}>
           <Tracklist tracks={tracks} plays={isAdmin ? (plays?.trackPlays ?? null) : undefined} />
         </div>
       </section>

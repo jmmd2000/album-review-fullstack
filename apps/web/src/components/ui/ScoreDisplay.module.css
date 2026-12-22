@@ -5,7 +5,9 @@
   font-family: var(--font-display);
 }
 
+/* The margin undoes the letter spacing after the last digit, so the number ends where the rule does */
 .number {
+  margin-right: 0.045em;
   font-size: var(--size);
   font-weight: var(--font-weight-display);
   line-height: 0.8;
