@@ -54,7 +54,7 @@ interface ReviewFormProps {
 /**
  * The review form for a new or an existing review: the cover and the live score in a sticky column,
  * then the track ratings, the review text, the cover colours, the genres and the artist options.
- * The page glows in the cover colours as they change.
+ * The page glows in the cover colours as they change. Nothing in the form can change while it saves.
  */
 export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists, initialValues, genreOptions, onSave, onCancel, onChange, notice, status }: ReviewFormProps) {
   const [values, setValues] = useState(initialValues);
@@ -106,10 +106,14 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
               {values.tracks.length} {values.tracks.length === 1 ? "track" : "tracks"}, {runtimeMinutes} min
             </span>
           </p>
-          {notice}
+          {notice && (
+            <fieldset className={styles.fields} disabled={saving}>
+              {notice}
+            </fieldset>
+          )}
         </div>
 
-        <div className={styles.body}>
+        <fieldset className={`${styles.fields} ${styles.body}`} disabled={saving}>
           <TrackRater tracks={values.tracks} onRate={(index, rating) => changeTrack(index, { rating })} onPick={(index, pick) => changeTrack(index, { pick })} />
 
           <div className={styles.field}>
@@ -150,7 +154,7 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
             </Button>
             {status}
           </div>
-        </div>
+        </fieldset>
       </form>
     </div>
   );

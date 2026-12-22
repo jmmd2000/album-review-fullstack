@@ -132,11 +132,25 @@
   }
 }
 
+/* A fieldset is as wide as its widest content unless it's told not to be */
+.fields {
+  min-width: 0;
+
+  &:disabled {
+    pointer-events: none;
+  }
+}
+
 .body {
   display: grid;
   grid-area: body;
   gap: 28px;
   padding-top: var(--space-4);
+
+  /* The Save button has a disabled look of its own */
+  &:disabled > :not(.actions) {
+    opacity: 0.5;
+  }
 }
 
 .field {
