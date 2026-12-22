@@ -27,10 +27,22 @@ export class PlayedGroupModel {
 
   private static async getAlbums(): Promise<AlbumToGroup[]> {
     const result = await db.execute(sql`
-      SELECT al.spotify_id, al.name, al.album_type, al.artist_spotify_id,
-        coalesce((SELECT count(*) FROM plays p JOIN played_tracks pt ON pt.spotify_id = p.track_spotify_id WHERE pt.album_spotify_id = al.spotify_id AND ${STREAM_CONDITION}), 0)::int AS plays,
-        array(SELECT DISTINCT t.isrc FROM played_tracks t WHERE t.album_spotify_id = al.spotify_id AND t.isrc IS NOT NULL) AS isrcs
-      FROM played_albums al`);
+      WITH album_plays AS (
+        SELECT pt.album_spotify_id, count(*)::int AS plays
+        FROM plays p JOIN played_tracks pt ON pt.spotify_id = p.track_spotify_id
+        WHERE ${STREAM_CONDITION}
+        GROUP BY pt.album_spotify_id
+      ), album_isrcs AS (
+        SELECT album_spotify_id, array_agg(DISTINCT isrc) AS isrcs
+        FROM played_tracks
+        WHERE isrc IS NOT NULL
+        GROUP BY album_spotify_id
+      )
+      SELECT al.spotify_id, al.name, al.album_type, al.artist_spotify_id, coalesce(album_plays.plays, 0) AS plays, coalesce(album_isrcs.isrcs, '{}') AS isrcs
+      FROM played_albums al
+      LEFT JOIN album_plays ON album_plays.album_spotify_id = al.spotify_id
+      LEFT JOIN album_isrcs ON album_isrcs.album_spotify_id = al.spotify_id
+      ORDER BY al.spotify_id`);
     return (result.rows as unknown as { spotify_id: string; name: string; album_type: string | null; artist_spotify_id: string | null; plays: number; isrcs: string[] }[]).map(row => ({
       spotifyID: row.spotify_id,
       name: row.name,
