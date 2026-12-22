@@ -13,3 +13,8 @@ export function tierColourVar(tier: TierLabel): string {
 export function tierFillVar(tier: TierLabel): string {
   return `var(--colour-tier-${tier.toLowerCase()}-fill)`;
 }
+
+/** The CSS custom property for a tier's colour as body-sized text, which is at least 4.5:1 on the page in both themes. */
+export function tierTextVar(tier: TierLabel): string {
+  return `var(--colour-tier-${tier.toLowerCase()}-text)`;
+}

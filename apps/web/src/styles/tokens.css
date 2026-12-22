@@ -17,9 +17,7 @@
   --colour-album-mention: light-dark(oklch(0.5 0.21 25), oklch(0.7 0.18 25));
 
   --colour-best: light-dark(oklch(0.48 0.13 150), oklch(0.8 0.15 150));
-  --colour-best-fill: light-dark(oklch(0.48 0.13 150), oklch(0.62 0.15 150));
   --colour-worst: light-dark(oklch(0.5 0.2 25), oklch(0.72 0.17 25));
-  --colour-worst-fill: light-dark(oklch(0.5 0.2 25), oklch(0.62 0.17 25));
 
   --colour-tier-perfect: light-dark(oklch(0.58 0.24 345), oklch(0.76 0.19 345)); /* 91-100 | track 10 */
   --colour-tier-perfect-fill: light-dark(oklch(0.58 0.24 345), oklch(0.62 0.19 345));
@@ -43,6 +41,19 @@
   --colour-tier-terrible-fill: light-dark(oklch(0.44 0.15 20), oklch(0.62 0.14 18));
   --colour-tier-unrated: light-dark(oklch(0.58 0.01 70), oklch(0.6 0.01 70)); /* 0 or unrated */
   --colour-tier-unrated-fill: light-dark(oklch(0.58 0.01 70), oklch(0.6 0.01 70));
+
+  /* A tier word at the size of body text, at least 4.5:1 on the page */
+  --colour-tier-perfect-text: light-dark(oklch(0.565 0.24 345), oklch(0.76 0.19 345));
+  --colour-tier-amazing-text: light-dark(oklch(0.54 0.22 298), oklch(0.72 0.17 298));
+  --colour-tier-brilliant-text: light-dark(oklch(0.54 0.19 258), oklch(0.74 0.14 258));
+  --colour-tier-great-text: light-dark(oklch(0.51 0.12 220), oklch(0.8 0.12 215));
+  --colour-tier-good-text: light-dark(oklch(0.51 0.14 158), oklch(0.79 0.15 160));
+  --colour-tier-meh-text: light-dark(oklch(0.52 0.15 128), oklch(0.85 0.16 125));
+  --colour-tier-ok-text: light-dark(oklch(0.54 0.12 78), oklch(0.83 0.14 85));
+  --colour-tier-bad-text: light-dark(oklch(0.55 0.17 50), oklch(0.76 0.16 55));
+  --colour-tier-awful-text: light-dark(oklch(0.56 0.21 27), oklch(0.68 0.19 27));
+  --colour-tier-terrible-text: light-dark(oklch(0.44 0.15 20), oklch(0.63 0.14 18));
+  --colour-tier-unrated-text: light-dark(oklch(0.53 0.01 70), oklch(0.62 0.01 70));
 
   --font-display: "Funnel Display Variable", system-ui, sans-serif;
   --font-body: "Funnel Sans Variable", system-ui, sans-serif;

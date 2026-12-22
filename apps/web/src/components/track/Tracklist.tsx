@@ -2,8 +2,8 @@ import { scoreTier } from "@shared/helpers/ratingTiers";
 import { formatDuration } from "@shared/helpers/formatDuration";
 import { splitFeatures } from "@/lib/trackFeatures";
 import { describePlays } from "@/lib/listening";
-import { PickChip } from "@/components/track/PickChip";
-import { TierWordChip } from "@/components/ui/TierWordChip";
+import { tierTextVar } from "@/lib/tierColours";
+import { PickWord } from "@/components/track/PickWord";
 import styles from "./Tracklist.module.css";
 
 import type { DisplayTrack } from "@shared/types";
@@ -14,7 +14,7 @@ interface TracklistProps {
   plays?: Record<string, number> | null;
 }
 
-/** An album's tracks in album order, one line each, with the rating as a tier word chip. */
+/** An album's tracks in album order, one line each, with the rating as its tier word in the tier's colour. */
 export function Tracklist({ tracks, plays }: TracklistProps) {
   return (
     <section aria-labelledby="tracklist-heading">
@@ -41,23 +41,24 @@ function TrackRow({ track, position, plays }: TrackRowProps) {
   const rating = track.rating ?? 0;
   const tier = rating > 0 ? scoreTier(rating * 10) : "Unrated";
   const { title, featuring } = splitFeatures(track.name, track.features);
+  const credit = featuring.length > 0 ? `feat. ${featuring.join(", ")}` : "";
+  const fullName = credit ? `${title} ${credit}` : title;
 
   return (
     <li className={plays === undefined ? styles.row : `${styles.row} ${styles.withPlays}`}>
       <span className={styles.number}>{position}</span>
       <span className={styles.name}>
-        {title}
-        {featuring.length > 0 && <span className={styles.features}> feat. {featuring.join(", ")}</span>}
-        {track.pick && (
-          <>
-            {" "}
-            <PickChip pick={track.pick} />
-          </>
-        )}
+        <span className={styles.title} title={fullName}>
+          {title}
+          {credit && <span className={styles.features}> {credit}</span>}
+        </span>
+        {track.pick && <PickWord pick={track.pick} />}
       </span>
       {plays !== undefined && <span className={styles.plays}>{plays === null ? "–" : describePlays(plays)}</span>}
       <span className={styles.duration}>{formatDuration(track.duration, "short")}</span>
-      <TierWordChip tier={tier}>{tier}</TierWordChip>
+      <span className={styles.tier} style={{ color: tierTextVar(tier) }}>
+        {tier}
+      </span>
     </li>
   );
 }
