@@ -295,11 +295,19 @@ export class ListeningStatsModel {
     return { from: new Date(row.from), to: new Date(row.to) };
   }
 
-  /** The period of the same length just before this one, or null for all time. */
-  static previousPeriod(period: Period): Period | null {
+  /**
+   * The same number of whole days just before this period, or null for all time. Days run from midnight to midnight in Europe/Dublin time.
+   * A period that ends now counts today as a whole day.
+   */
+  static async previousPeriod(period: Period): Promise<Period | null> {
     if (period.from === null) return null;
-    const length = period.to.getTime() - period.from.getTime();
-    return { from: new Date(period.from.getTime() - length), to: period.from };
+
+    const firstDay = sql`(${period.from}::timestamptz AT TIME ZONE 'Europe/Dublin')::date`;
+    // A custom period ends at the midnight after its last day
+    const lastDay = sql`((${period.to}::timestamptz - interval '1 millisecond') AT TIME ZONE 'Europe/Dublin')::date`;
+    const result = await db.execute(sql`SELECT ((${firstDay} - (${lastDay} - ${firstDay} + 1))::timestamp AT TIME ZONE 'Europe/Dublin') AS from`);
+    const row = result.rows[0] as { from: Date };
+    return { from: new Date(row.from), to: period.from };
   }
 
   /** The 50 most played artists, tracks, albums or genres in the period with their details, or every one when `all` is true. */

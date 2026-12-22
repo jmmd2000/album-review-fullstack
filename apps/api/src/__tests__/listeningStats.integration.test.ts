@@ -136,6 +136,50 @@ test("4 weeks runs from Dublin midnight 27 days ago to now", async () => {
   expect(period.to.toISOString()).toBe("2026-07-29T12:00:00.000Z");
 });
 
+const dublinTime = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Dublin", dateStyle: "short", timeStyle: "medium", hour12: false });
+/** An instant as its day and time in Dublin, such as "2026-03-29" and "00:00:00" */
+const inDublin = (date: Date) => {
+  const [day, time] = dublinTime.format(date).split(", ");
+  return { day, time: time.replace(/^24/, "00") };
+};
+const daysBetween = (first: string, last: string) => (Date.parse(last) - Date.parse(first)) / (24 * 60 * 60 * 1000);
+
+test.each([
+  { change: "March, when the week is an hour short", from: "2026-03-23", to: "2026-03-29", previous: ["2026-03-16T00:00:00.000Z", "2026-03-23T00:00:00.000Z"] },
+  { change: "March, when the week before is an hour short", from: "2026-03-30", to: "2026-04-05", previous: ["2026-03-23T00:00:00.000Z", "2026-03-29T23:00:00.000Z"] },
+  { change: "October, when the week is an hour long", from: "2026-10-19", to: "2026-10-25", previous: ["2026-10-11T23:00:00.000Z", "2026-10-18T23:00:00.000Z"] },
+  { change: "October, when the week before is an hour long", from: "2026-10-26", to: "2026-11-01", previous: ["2026-10-18T23:00:00.000Z", "2026-10-26T00:00:00.000Z"] },
+])("the period before is whole Dublin days across the clock change in $change", async ({ from, to, previous }) => {
+  const period = await ListeningStatsModel.previousPeriod(await ListeningStatsModel.resolvePeriod("custom", new Date(), from, to));
+
+  expect([period?.from?.toISOString(), period?.to.toISOString()]).toEqual(previous);
+});
+
+test("on every day of a year, the period before has as many whole Dublin days as the period", async () => {
+  for (let dayOfYear = 0; dayOfYear < 365; dayOfYear++) {
+    const now = new Date(Date.UTC(2026, 0, 1 + dayOfYear, dayOfYear % 24, 30));
+    for (const name of ["4-weeks", "6-months", "year"] as const) {
+      const period = await ListeningStatsModel.resolvePeriod(name, now);
+      const previous = await ListeningStatsModel.previousPeriod(period);
+      if (!period.from || !previous?.from) throw new Error("Only all time has no start");
+
+      const start = inDublin(period.from);
+      const previousStart = inDublin(previous.from);
+      expect(previousStart.time).toBe("00:00:00");
+      expect(previous.to).toEqual(period.from);
+      expect(daysBetween(previousStart.day, start.day), `${name} on ${now.toISOString()}`).toBe(daysBetween(start.day, inDublin(now).day) + 1);
+    }
+  }
+});
+
+test("a play in the first morning of the period before counts towards the change in rank", async () => {
+  await PlayModel.savePlays([play("morning", "2026-10-28T08:00:00Z"), play("morning", "2026-12-20T10:00:00Z")]);
+
+  const top = await ListeningService.getTop("tracks", "4-weeks", undefined, undefined, new Date("2026-12-22T12:00:00Z"));
+
+  expect(top.entries.map(entry => entry.change)).toEqual([0]);
+});
+
 describe("the top route", () => {
   const authCookie = adminCookie();
 

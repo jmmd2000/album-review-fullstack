@@ -93,11 +93,11 @@ export class ListeningService {
 
   /**
    * The 50 most played artists, tracks, albums or genres in a period, or every one when `all` is true, with the period's totals.
-   * They rank by plays or by minutes. Each entry's change compares its rank with the period of the same length just before, ranked the same way.
+   * They rank by plays or by minutes. Each entry's change compares its rank with the same number of days just before, ranked the same way.
    */
   static async getTop(kind: TopKind, periodName: PeriodName, customFrom?: string, customTo?: string, now: Date = new Date(), by: RankBy = "plays", all = false) {
     const period = await ListeningStatsModel.resolvePeriod(periodName, now, customFrom, customTo);
-    const previous = ListeningStatsModel.previousPeriod(period);
+    const previous = await ListeningStatsModel.previousPeriod(period);
     const [top, totals] = await Promise.all([ListeningStatsModel.getTop(kind, period, by, all), ListeningStatsModel.getTotals(period)]);
     const previousRanks = previous
       ? await ListeningStatsModel.getRanks(
