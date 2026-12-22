@@ -16,6 +16,9 @@ export type FormattedToken =
   | ({ type: "colored"; color: string } & Mark)
   | ({ type: "album"; spotifyID: string } & Mark);
 
+/** The red that marks an album name with no link. The web app shows it in a shade that suits the theme. */
+export const REVIEW_RED = "#fb2c36";
+
 // Each pattern below matches one whole mark, with any marks inside it. [^] is any character, line breaks included.
 
 const COLOUR_START = "\\{color:#[a-fA-F0-9]{6}\\}";

@@ -39,7 +39,7 @@
 }
 
 .colour {
-  color: #fb2c36;
+  color: var(--colour-album-mention);
 }
 
 .text {

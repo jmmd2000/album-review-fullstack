@@ -1,13 +1,15 @@
+import { REVIEW_RED } from "@shared/helpers/parseReviewContent";
+
 import type { DisplayTrack, ExtractedColor } from "@shared/types";
 
 export type TextFormat = "bold" | "italic" | "underline" | "colour";
 
-/** The marks the review text uses. The colour is the red the site has always used for album names. */
+/** The marks the review text uses. */
 const FORMAT_MARKS: Record<TextFormat, [string, string]> = {
   bold: ["**", "**"],
   italic: ["*", "*"],
   underline: ["__", "__"],
-  colour: ["{color:#fb2c36}", "{color}"],
+  colour: [`{color:${REVIEW_RED}}`, "{color}"],
 };
 
 /**
