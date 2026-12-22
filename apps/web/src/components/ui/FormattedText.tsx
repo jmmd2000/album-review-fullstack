@@ -1,5 +1,5 @@
 import { Fragment, useMemo } from "react";
-import { parseReviewContent } from "@shared/helpers/parseReviewContent";
+import { parseReviewContent, REVIEW_RED } from "@shared/helpers/parseReviewContent";
 import { AlbumMention } from "@/components/album/AlbumMention";
 import styles from "./FormattedText.module.css";
 
@@ -42,6 +42,13 @@ function renderTokens(tokens: FormattedToken[], albumsByID: Map<string, LinkedAl
       case "underline":
         return <u key={index}>{inside}</u>;
       case "colored":
+        if (token.color.toLowerCase() === REVIEW_RED) {
+          return (
+            <span key={index} className={styles.albumName}>
+              {inside}
+            </span>
+          );
+        }
         return (
           <span key={index} style={{ color: token.color }}>
             {inside}

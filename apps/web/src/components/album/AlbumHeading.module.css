@@ -1,0 +1,77 @@
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* The second row takes the height the score needs, so the artists stay close under the title */
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "title score"
+    "byline score";
+  column-gap: clamp(20px, 2.8vw, 40px);
+}
+
+.titleSpace {
+  grid-area: title;
+  container-type: inline-size;
+}
+
+/* A letter is about 0.58em wide at most, so the longest word fits on one line at the second size */
+.title {
+  font-size: min(clamp(2.4rem, 4.2vw, 4rem), 100cqi / (var(--longest-word) * 0.58));
+  font-weight: var(--font-weight-label);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.score {
+  grid-area: score;
+}
+
+.byline {
+  display: flex;
+  grid-area: byline;
+  align-items: start;
+  align-self: start;
+  gap: 10px;
+  margin-top: var(--space-3);
+  font-size: 1.15rem;
+  font-weight: var(--font-weight-medium);
+
+  & img {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  /* Centres the first line of names on the photo */
+  & span {
+    padding-top: 3px;
+  }
+
+  & a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* The margins take back most of the height the taller links add */
+  @media (pointer: coarse) {
+    margin-block: calc(var(--space-3) - 5px) -5px;
+
+    & img {
+      margin-top: 5px;
+    }
+
+    & span {
+      padding-top: 0;
+    }
+
+    & a {
+      display: inline-block;
+      min-width: 44px;
+      padding-block: 8.5px;
+    }
+  }
+}

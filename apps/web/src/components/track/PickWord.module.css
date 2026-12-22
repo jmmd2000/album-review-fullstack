@@ -1,0 +1,12 @@
+.word {
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-label);
+
+  &[data-pick="best"] {
+    color: var(--colour-best);
+  }
+
+  &[data-pick="worst"] {
+    color: var(--colour-worst);
+  }
+}

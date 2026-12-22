@@ -1,14 +1,69 @@
 /* Positioned against the page itself, so it starts at the very top, behind the nav */
-.backdrop {
+.backdrop,
+.aroundCover {
   position: absolute;
   inset: 0 0 auto;
   z-index: -1;
-  height: var(--backdrop-height, 900px);
   opacity: var(--backdrop-strength);
+  pointer-events: none;
+}
+
+.backdrop {
+  height: var(--backdrop-height, 900px);
   background:
     radial-gradient(48% 62% at 10% 18%, var(--cover-colour-1), transparent 72%), radial-gradient(44% 58% at 92% 8%, var(--cover-colour-2), transparent 72%),
     radial-gradient(40% 52% at 62% 72%, var(--cover-colour-3), transparent 72%), radial-gradient(36% 48% at 26% 92%, var(--cover-colour-4), transparent 72%),
     radial-gradient(34% 46% at 80% 52%, var(--cover-colour-5), transparent 72%);
   mask-image: linear-gradient(to bottom, black 55%, transparent);
-  pointer-events: none;
+}
+
+/*
+ * The review, the tracks and the facts sit straight on the page, so no colour reaches them.
+ * One part ends with the cover and before the text beside it. The other ends with the title.
+ */
+.aroundCover {
+  height: calc(var(--cover-top) + var(--cover-size));
+
+  &::before,
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto auto 0;
+  }
+
+  &::before {
+    width: var(--text-start);
+    height: 100%;
+    background:
+      radial-gradient(100% 70% at 20% 20%, var(--cover-colour-1), transparent 72%), radial-gradient(60% 50% at 0% 85%, var(--cover-colour-3), transparent 72%),
+      radial-gradient(60% 60% at 70% 65%, var(--cover-colour-4), transparent 72%), radial-gradient(50% 40% at 75% 0%, var(--cover-colour-5), transparent 72%);
+    mask-image: linear-gradient(to bottom, black 55%, transparent), linear-gradient(to left, transparent, black 40%);
+    mask-composite: intersect;
+  }
+
+  &::after {
+    width: 100%;
+    height: 17rem;
+    background: radial-gradient(44% 100% at 92% 15%, var(--cover-colour-2), transparent 72%);
+    mask-image: linear-gradient(to bottom, black 40%, transparent);
+  }
+
+  /* Stacked, the text starts under the cover */
+  @media (width < 900px) {
+    height: calc(var(--cover-top) + min(100vw, 460px) + 2rem);
+
+    &::before,
+    &::after {
+      width: 100%;
+      height: 100%;
+    }
+
+    &::before {
+      mask-image: linear-gradient(to bottom, black 60%, transparent);
+    }
+
+    &::after {
+      mask-image: linear-gradient(to bottom, black 40%, transparent);
+    }
+  }
 }
