@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
@@ -11,6 +11,8 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ScoreChip } from "@/components/ui/ScoreChip";
 import styles from "./HomeSearch.module.css";
 
+import type { KeyboardEvent } from "react";
+import type { BaseUIEvent } from "@base-ui/react/types";
 import type { HomeSearchResult, SpotifyImage } from "@shared/types";
 
 const homeSearchQueryOptions = (query: string) =>
@@ -43,16 +45,28 @@ interface HomeSearchProps {
 /**
  * The home page's search. Up to five artists and albums show in a list as you type.
  * The top one is highlighted, so Enter opens it, and the arrow keys move the highlight.
+ * Enter does nothing until the results for the text in the box are in.
  */
 export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
   const [text, setText] = useState("");
+  const [open, setOpen] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
   const query = useDebouncedValue(text.trim(), 150);
   const results = useQuery({ ...homeSearchQueryOptions(query), enabled: query !== "", placeholderData: keepPreviousData });
 
   const items = text.trim() === "" ? [] : (results.data ?? []);
-  // Says nothing matches only once the results for the current text are in
+  // The list keeps the last results while the next ones load, so this says whether they are for the current text
   const isSettled = query === text.trim() && results.isSuccess && !results.isPlaceholderData;
   const isEmpty = isSettled && items.length === 0;
+
+  // The server's page takes text before React loads, and React would empty the box on its first update
+  useLayoutEffect(() => {
+    const input = inputRef.current;
+    if (!input || input.value === "") return;
+    setText(input.value);
+    // A browser can also put old text back on a reload, and the list stays closed for that
+    setOpen(document.activeElement === input);
+  }, []);
 
   // The wait stops a search from counting at every letter that finds nothing
   useEffect(() => {
@@ -60,6 +74,12 @@ export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
     const timer = window.setTimeout(() => trackEvent("home-search", { query, result: "none" }), EMPTY_SEARCH_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [isEmpty, query]);
+
+  function ignoreEnterWhileLoading(event: BaseUIEvent<KeyboardEvent<HTMLInputElement>>) {
+    if (event.key !== "Enter" || isSettled) return;
+    event.preventDefault();
+    event.preventBaseUIHandler();
+  }
 
   function getStatus(): string | null {
     if (text.trim() === "") return null;
@@ -71,14 +91,25 @@ export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
 
   return (
     <div role="search" className={styles.search}>
-      <Autocomplete.Root items={items} filter={null} value={text} onValueChange={setText} itemToStringValue={(result: HomeSearchResult) => result.name} autoHighlight="always">
+      <Autocomplete.Root
+        items={items}
+        filter={null}
+        value={text}
+        onValueChange={setText}
+        open={open}
+        onOpenChange={setOpen}
+        itemToStringValue={(result: HomeSearchResult) => result.name}
+        autoHighlight="always"
+      >
         <div className={styles.field}>
           <MagnifyingGlassIcon className={styles.icon} weight="bold" aria-hidden="true" />
           <Autocomplete.Input
+            ref={inputRef}
             className={styles.input}
             type="search"
             aria-label="Search albums and artists"
             placeholder={`Search ${plural(albumCount, "album")} and ${plural(artistCount, "artist")}`}
+            onKeyDown={ignoreEnterWhileLoading}
           />
         </div>
         <Autocomplete.Portal hidden={items.length === 0 && status === null}>
