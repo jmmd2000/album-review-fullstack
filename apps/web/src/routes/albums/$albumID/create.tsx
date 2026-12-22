@@ -88,6 +88,7 @@ function CreateReview() {
         queryClient.invalidateQueries({ queryKey: queryKeys.artists.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.bookmarks.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.discover }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.search.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stats.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.home.all }),
       ]);

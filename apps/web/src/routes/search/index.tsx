@@ -42,9 +42,13 @@ export const Route = createFileRoute("/search/")({
   validateSearch: searchSchema,
   search: { middlewares: [stripSearchParams(defaultSearch)] },
   loaderDeps: ({ search }) => ({ query: search.query }),
-  loader: async ({ deps, context }) => {
-    if (deps.query) await context.queryClient.prefetchInfiniteQuery(searchQueryOptions(deps.query));
-    else await context.queryClient.prefetchQuery(discoverQueryOptions);
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps, context }) => {
+      if (deps.query) await context.queryClient.prefetchInfiniteQuery(searchQueryOptions(deps.query));
+      else await context.queryClient.prefetchQuery(discoverQueryOptions);
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,

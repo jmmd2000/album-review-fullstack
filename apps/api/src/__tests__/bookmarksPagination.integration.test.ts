@@ -1,6 +1,7 @@
 import { beforeEach, afterEach, afterAll, test, expect } from "vitest";
 import { PAGE_SIZE } from "@shared/constants";
-import { closeDatabase, query } from "@/db/client";
+import { db, closeDatabase, query } from "@/db/client";
+import { bookmarkedAlbums } from "@/db/schema";
 import { resetTables } from "./testUtils";
 import { api } from "./apiRequest";
 import { adminCookie } from "./adminCookie";
@@ -65,6 +66,29 @@ test("results order by name in both directions", async () => {
 
   const descending = await (await api.get("/api/bookmarks?orderBy=name&order=desc", authCookie)).json();
   expect(descending.albums[0].name).toBe(`Album ${TOTAL}`);
+});
+
+test.each(["createdAt", "artistName", "releaseYear", "name"])("bookmarks that tie on the %s sort show once each across the page boundary", async orderBy => {
+  // The rows go in in reverse name order, so the database's own row order differs from the order the page should show
+  const names = Array.from({ length: TOTAL }, (_, index) => `Tied Album ${String(index + 1).padStart(2, "0")}`);
+  await resetTables(query);
+  await db.insert(bookmarkedAlbums).values(
+    [...names].reverse().map(name => ({
+      spotifyID: name,
+      name: orderBy === "name" ? "Tied Album" : name,
+      artistName: "Tied Artist",
+      artistSpotifyID: "tied",
+      releaseYear: 2020,
+      imageURLs: [],
+      createdAt: new Date("2026-01-01"),
+    }))
+  );
+
+  const pageOne = await (await api.get(`/api/bookmarks?page=1&orderBy=${orderBy}&order=desc`, authCookie)).json();
+  const pageTwo = await (await api.get(`/api/bookmarks?page=2&orderBy=${orderBy}&order=desc`, authCookie)).json();
+  const shownIDs = [...pageOne.albums, ...pageTwo.albums].map(album => album.spotifyID);
+  // Bookmarks with the same name fall back to the order they were added in
+  expect(shownIDs).toEqual(orderBy === "name" ? [...names].reverse() : names);
 });
 
 test("an unknown orderBy is rejected", async () => {

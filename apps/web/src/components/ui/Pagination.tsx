@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { PAGE_SIZE } from "@shared/constants";
-import { pageNumbers } from "@/lib/pageNumbers";
+import { countPages, pageNumbers, searchForPage } from "@/lib/pageNumbers";
 import styles from "./Pagination.module.css";
 
 interface PaginationProps {
@@ -11,17 +10,13 @@ interface PaginationProps {
 
 /** Links to the other pages of a list, keeping the rest of the URL's search params. */
 export function Pagination({ page, totalCount }: PaginationProps) {
-  const totalPages = Math.ceil(totalCount / PAGE_SIZE);
+  const totalPages = countPages(totalCount);
   if (totalPages <= 1) return null;
-
-  // Page one is the default, so it has no page param. explicitUndefined below
-  // stops that link counting as the current page on every page
-  const searchFor = (target: number) => (previous: Record<string, unknown>) => ({ ...previous, page: target === 1 ? undefined : target });
 
   return (
     <nav className={styles.pages} aria-label="Pages">
       {page > 1 && (
-        <Link to="." search={searchFor(page - 1)} className={styles.step}>
+        <Link to="." search={searchForPage(page - 1)} className={styles.step}>
           Previous page
         </Link>
       )}
@@ -32,14 +27,15 @@ export function Pagination({ page, totalCount }: PaginationProps) {
               …
             </span>
           ) : (
-            <Link key={entry} to="." search={searchFor(entry)} activeOptions={{ explicitUndefined: true }} className={styles.number} aria-label={`Page ${entry}`}>
+            // The link to page one has no page param, and explicitUndefined stops it counting as the current page on every page
+            <Link key={entry} to="." search={searchForPage(entry)} activeOptions={{ explicitUndefined: true }} className={styles.number} aria-label={`Page ${entry}`}>
               {entry}
             </Link>
           )
         )}
       </span>
       {page < totalPages && (
-        <Link to="." search={searchFor(page + 1)} className={styles.step}>
+        <Link to="." search={searchForPage(page + 1)} className={styles.step}>
           Next page
         </Link>
       )}

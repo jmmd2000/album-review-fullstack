@@ -6,6 +6,7 @@ import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query
 import { routeTree } from "./routeTree.gen";
 import { Toaster } from "@/components/ui/Toaster";
 import { isLoaderError, reportBrowserError, startBrowserErrorReporting } from "@/lib/browserErrorReporting";
+import { scrollKeyFor, trackAlbumsListPlace } from "@/lib/albumsListPlace";
 import { measureLandings, prepareMorph } from "@/lib/coverMorph";
 
 // The server puts this on every inline script it writes, and the content security policy allows only that value.
@@ -23,6 +24,8 @@ export function getRouter() {
     routeTree,
     ssr: { nonce: createScriptNonce() },
     defaultPreload: "intent",
+    scrollRestoration: true,
+    getScrollRestorationKey: scrollKeyFor,
     // Gives every route an error boundary, so defaultOnCatch can report a render error. This is the router's own error screen.
     defaultErrorComponent: ErrorComponent,
     defaultOnCatch: error => {
@@ -49,6 +52,7 @@ export function getRouter() {
   setupRouterSsrQueryIntegration({ router, queryClient });
   if (!router.isServer) {
     startBrowserErrorReporting();
+    router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => trackAlbumsListPlace(fromLocation, toLocation));
     // Only a route can have an onError, and it runs for loaders that run in the browser. So each route gets the same one.
     for (const route of Object.values(router.routesById)) route.options.onError = reportBrowserError;
   }

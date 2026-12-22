@@ -15,6 +15,7 @@ import { CardGrid } from "@/components/ui/CardGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
+import { PastLastPage } from "@/components/ui/PastLastPage";
 import { SortTabs } from "@/components/ui/SortTabs";
 import { GenreSelect } from "@/components/ui/GenreSelect";
 import { SearchForm } from "@/components/ui/SearchForm";
@@ -91,8 +92,12 @@ export const Route = createFileRoute("/albums/")({
     order: search.order,
     genres: search.genres === "" ? [] : search.genres.split(","),
   }),
-  loader: async ({ deps, context }) => {
-    return context.queryClient.ensureQueryData(albumQueryOptions(deps));
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps, context }) => {
+      return context.queryClient.ensureQueryData(albumQueryOptions(deps));
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
@@ -168,7 +173,9 @@ function RouteComponent() {
           }}
         />
       </PageHeader>
-      {data.albums.length === 0 ? (
+      {data.albums.length === 0 && data.totalCount > 0 ? (
+        <PastLastPage page={options.page} totalCount={data.totalCount} />
+      ) : data.albums.length === 0 ? (
         <PageState title="No albums found" detail="Try a different search, or clear your filters." />
       ) : (
         <>

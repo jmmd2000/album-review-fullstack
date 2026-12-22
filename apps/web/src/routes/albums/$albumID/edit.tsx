@@ -77,6 +77,7 @@ function EditReview() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.albums.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.artists.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.search.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stats.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.home.all }),
       ]);

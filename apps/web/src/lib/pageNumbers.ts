@@ -1,3 +1,14 @@
+import { PAGE_SIZE } from "@shared/constants";
+
+export function countPages(totalCount: number): number {
+  return Math.ceil(totalCount / PAGE_SIZE);
+}
+
+/** The search params for a link to a page of the current list. Page one is the default, so it has no page param. */
+export function searchForPage(page: number) {
+  return (previous: Record<string, unknown>) => ({ ...previous, page: page === 1 ? undefined : page });
+}
+
 /**
  * The page numbers a page list shows: the first, the last, and the current
  * page with one either side. A "gap" stands in for the pages between them,

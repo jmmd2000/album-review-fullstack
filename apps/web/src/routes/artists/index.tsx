@@ -15,6 +15,7 @@ import { CardGrid } from "@/components/ui/CardGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
+import { PastLastPage } from "@/components/ui/PastLastPage";
 import { SortTabs } from "@/components/ui/SortTabs";
 import { SearchForm } from "@/components/ui/SearchForm";
 import { RouteError } from "@/components/ui/RouteError";
@@ -83,8 +84,12 @@ export const Route = createFileRoute("/artists/")({
     orderBy: search.orderBy,
     order: search.order,
   }),
-  loader: async ({ deps: { page, search, orderBy, order }, context }) => {
-    return context.queryClient.ensureQueryData(artistQueryOptions({ page, search, orderBy, order }));
+  loader: {
+    // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
+    staleReloadMode: "blocking",
+    handler: async ({ deps: { page, search, orderBy, order }, context }) => {
+      return context.queryClient.ensureQueryData(artistQueryOptions({ page, search, orderBy, order }));
+    },
   },
   component: RouteComponent,
   errorComponent: ({ error, reset }) => <RouteError error={error} reset={reset} />,
@@ -166,7 +171,9 @@ function RouteComponent() {
         />
         {isGroupedSort(orderBy) && <Checkbox label="Groups" checked={showTiles} onChange={checked => void navigate({ search: prev => ({ ...prev, groups: checked ? "on" : "off" }) })} />}
       </PageHeader>
-      {data.artists.length === 0 ? (
+      {data.artists.length === 0 && data.totalCount > 0 ? (
+        <PastLastPage page={options.page} totalCount={data.totalCount} />
+      ) : data.artists.length === 0 ? (
         <PageState title="No artists found" detail="Try a different search." />
       ) : (
         <>
