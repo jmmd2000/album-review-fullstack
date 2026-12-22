@@ -8,7 +8,7 @@ import styles from "./DraftNotice.module.css";
 
 import type { DraftSaveStatus } from "@/hooks/useDraftAutosave";
 
-const DRAFT_FAILED = "The draft couldn't be saved. It tries again on your next change.";
+const DRAFT_FAILED = "Draft not saved. It tries again on your next change.";
 
 /** The time now, updated every 30 seconds, so "saved 2 min ago" stays right. */
 function useNow(): Date {
@@ -85,7 +85,7 @@ export function DraftNotice({ savedAt, loaded, onDiscard }: DraftNoticeProps) {
   );
 }
 
-/** The line next to Save that says when the draft last saved, or that the last save failed. */
+/** The line by the Save button that says when the draft last saved, or that the last save failed. */
 export function DraftStatus({ status }: { status: DraftSaveStatus }) {
   const now = useNow();
 

@@ -9,7 +9,10 @@
   gap: 4px 12px;
   align-items: center;
   padding-block: 10px;
-  border-bottom: var(--border-thin) solid var(--colour-divider);
+
+  &:not(:first-child) {
+    border-top: var(--border-thin) solid var(--colour-divider);
+  }
 
   & img,
   & .photo {

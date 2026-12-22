@@ -1,14 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
-import { calculateAlbumScore } from "@shared/helpers/calculateAlbumScore";
-import { scoreTier } from "@shared/helpers/ratingTiers";
 import { useAuth } from "@/auth/useAuth";
-import { useCountUp } from "@/hooks/useCountUp";
 import { useGenreSuggestions } from "@/hooks/useGenreSuggestions";
 import { coverColourStyle } from "@/lib/coverColours";
 import { morphProps } from "@/lib/coverMorph";
-import { tierColourVar } from "@/lib/tierColours";
-import { formatBonus } from "@/lib/reviewForm";
+import { focusPageHeading } from "@/lib/pageFocus";
 import { toast } from "@/lib/toast";
 import { AlbumBackdrop } from "@/components/album/AlbumBackdrop";
 import { CoverHighlight } from "@/components/album/CoverHighlight";
@@ -18,11 +14,10 @@ import { BonusSlider } from "@/components/form/BonusSlider";
 import { ColourSwatches } from "@/components/form/ColourSwatches";
 import { GenreChips } from "@/components/form/GenreChips";
 import { LoginNotice } from "@/components/form/LoginNotice";
+import { ReviewSummary } from "@/components/form/ReviewSummary";
 import { ReviewTextInput } from "@/components/form/ReviewTextInput";
 import { TrackRater } from "@/components/form/TrackRater";
-import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { RollingText } from "@/components/ui/RollingText";
 import coverColours from "@/styles/coverColours.module.css";
 import tap from "@/styles/tapArea.module.css";
 import styles from "./ReviewForm.module.css";
@@ -50,13 +45,13 @@ interface ReviewFormProps {
   onChange?: (values: ReviewFormValues) => void;
   /** Shown under the title, such as the bar for a draft */
   notice?: ReactNode;
-  /** Shown next to the Save button, such as when the draft last saved */
+  /** Shown with the score and the Save button, such as when the draft last saved */
   status?: ReactNode;
 }
 
 /**
- * The review form for a new or an existing review: the cover and the live score in a sticky column,
- * then the track ratings, the review text, the cover colours, the genres and the artist options.
+ * The review form for a new or an existing review: the track ratings, the review text, the cover colours,
+ * the genres and the artist options, with the live score and the Save button always in view.
  * The page glows in the cover colours as they change. Nothing in the form can change while it saves.
  * When the login ends, a notice over the form asks to log in again.
  */
@@ -65,7 +60,13 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
   const [values, setValues] = useState(initialValues);
   const genreSuggestions = useGenreSuggestions(albumID);
   const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const headRef = useRef<HTMLDivElement>(null);
+
+  // The form can show after the page has opened, such as when the login is still being checked, and then nothing has the focus
+  useEffect(() => {
+    if (document.activeElement === document.body) focusPageHeading();
+  }, []);
 
   const update = (changes: Partial<ReviewFormValues>) => {
     const next = { ...values, ...changes };
@@ -79,29 +80,25 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
     event.preventDefault();
     if (saving) return;
     setSaving(true);
+    setSaveFailed(false);
     try {
       await toast.promise(onSave(values), { loading: "Saving the review…", success: "Review saved", error: "The review couldn't be saved. Try again." });
     } catch (error) {
       setSaving(false);
+      setSaveFailed(true);
       checkLogin(error);
     }
   };
 
-  const ratedCount = values.tracks.filter(track => (track.rating ?? 0) > 0).length;
   const runtimeMinutes = Math.round(values.tracks.reduce((total, track) => total + track.duration, 0) / 60000);
 
   return (
-    <div className={`${coverColours.coverColours} ${styles.page}`} style={coverColourStyle(values.colours)}>
+    <div className={`${coverColours.coverColours} ${styles.page} ${isAdmin ? "" : styles.loggedOut}`} style={coverColourStyle(values.colours)}>
       <AlbumBackdrop until={headRef} />
       <CoverHighlight colours={values.colours} />
       <CoverToolbar colours={values.colours} />
       {!isAdmin && <LoginNotice />}
       <form className={styles.split} onSubmit={event => void handleSubmit(event)}>
-        <div className={styles.aside}>
-          {cover && <img className={styles.cover} src={cover.url} alt={`${albumName} cover`} width={cover.width} height={cover.height} {...morphProps("album", albumID)} />}
-          <LiveScore tracks={values.tracks} bonus={values.bonus} ratedCount={ratedCount} />
-        </div>
-
         <div ref={headRef} className={styles.head}>
           <button type="button" className={`${styles.back} ${tap.tapArea}`} onClick={onCancel}>
             <ArrowLeftIcon weight="bold" aria-hidden="true" /> Cancel
@@ -154,47 +151,19 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
               <Checkbox label="Counts towards the artist's score" checked={values.affectsArtistScore} onChange={affectsArtistScore => update({ affectsArtistScore })} />
             </div>
           )}
-
-          <div className={styles.actions}>
-            <Button type="submit" variant="primary" disabled={saving}>
-              {saving ? "Saving…" : "Save review"}
-            </Button>
-            {status}
-          </div>
         </fieldset>
+
+        <div className={styles.aside}>
+          <ReviewSummary
+            tracks={values.tracks}
+            bonus={values.bonus}
+            saving={saving}
+            saveFailed={saveFailed}
+            cover={cover && <img className={styles.cover} src={cover.url} alt={`${albumName} cover`} width={cover.width} height={cover.height} {...morphProps("album", albumID)} />}
+            status={status}
+          />
+        </div>
       </form>
-    </div>
-  );
-}
-
-interface LiveScoreProps {
-  tracks: DisplayTrack[];
-  bonus: number;
-  ratedCount: number;
-}
-
-/** The score the ratings and the bonus add up to so far, with its tier and a line on how it's made. */
-function LiveScore({ tracks, bonus, ratedCount }: LiveScoreProps) {
-  const { baseScore, finalScore } = calculateAlbumScore(tracks, bonus);
-  const tier = ratedCount > 0 ? scoreTier(finalScore) : "Unrated";
-  const roundedScore = Math.ceil(finalScore);
-  const shownScore = useCountUp(roundedScore, roundedScore);
-
-  return (
-    <div className={styles.live} style={{ color: tierColourVar(tier) }} aria-live="polite">
-      {/* Screen readers get only the final score, not every number on the way to it */}
-      <span className={styles.number} aria-hidden="true">
-        {ratedCount > 0 ? shownScore : "-"}
-      </span>
-      <span className={styles.screenReaderOnly}>{ratedCount > 0 ? roundedScore : "No score yet"}</span>
-      <div>
-        <div className={styles.word}>
-          <RollingText text={tier} value={finalScore} />
-        </div>
-        <div className={styles.sum}>
-          {ratedCount} of {tracks.length} rated. {baseScore} from the tracks, {bonus === 0 ? "no bonus" : `${formatBonus(bonus)} bonus`}.
-        </div>
-      </div>
     </div>
   );
 }

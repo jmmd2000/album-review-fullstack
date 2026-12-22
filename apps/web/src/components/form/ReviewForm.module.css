@@ -3,102 +3,86 @@
   max-width: var(--page-width);
   margin-inline: auto;
   padding: var(--space-3) var(--page-gutter) var(--space-7);
+
+  /* The form fills a short page, so the bar with the score sits at the bottom of the screen */
+  @media (width < 900px) {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
 }
 
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-columns: clamp(200px, 50vw - 300px, 440px) minmax(0, 60rem);
+  grid-template-rows: auto 1fr;
   grid-template-areas:
     "aside head"
     "aside body";
-  gap: 0 clamp(28px, 5vw, 80px);
+  gap: 0 clamp(28px, 4vw, 58px);
   align-items: start;
 
   @media (width < 900px) {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-areas:
-      "head"
-      "aside"
-      "body";
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 
 .aside {
   position: sticky;
   top: 24px;
-  display: grid;
   grid-area: aside;
-  gap: 20px;
 
+  .loggedOut & {
+    top: 7rem;
+  }
+
+  /* The bar can only stay in view while it's a child of the form's own box */
   @media (width < 900px) {
-    position: static;
-    margin-top: var(--space-4);
+    display: contents;
   }
 }
 
+/* The cover gives way on a short screen, so the score and the Save button always fit under it */
 .cover {
-  width: 100%;
-  max-width: 560px;
+  width: min(100%, 100dvh - 24rem);
   height: auto;
   aspect-ratio: 1;
   border-radius: var(--radius-row);
   object-fit: cover;
   box-shadow: 0 40px 80px -30px color-mix(in oklab, var(--cover-colour-1) 60%, oklch(0 0 0 / 0.6));
 
-  @media (width < 900px) {
-    max-width: 420px;
+  /* The login notice takes some of the height too */
+  .loggedOut & {
+    width: min(100%, 100dvh - 30rem);
+
+    @media (height < 600px) {
+      display: none;
+    }
   }
-}
 
-.live {
-  display: flex;
-  align-items: end;
-  gap: 16px;
-}
-
-.number {
-  font-family: var(--font-display);
-  font-size: 5rem;
-  font-weight: var(--font-weight-display);
-  line-height: 0.8;
-  letter-spacing: -0.04em;
-  font-variant-numeric: tabular-nums;
-}
-
-.screenReaderOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-.word {
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-  font-weight: var(--font-weight-label);
-}
-
-.sum {
-  margin-top: 4px;
-  color: var(--colour-text-muted);
-  font-size: 0.9rem;
+  @media (width < 900px) or (height < 520px) {
+    display: none;
+  }
 }
 
 .head {
   grid-area: head;
 }
 
+/* Soft ink is too faint over the strongest cover colours, so everything above the tracks is in full ink */
 .back {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--colour-text-muted);
   cursor: pointer;
 
   &:hover {
-    color: var(--colour-foreground);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
 
   & svg {
@@ -113,6 +97,7 @@
   font-weight: var(--font-weight-label);
   line-height: 0.98;
   letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
@@ -126,7 +111,6 @@
   font-weight: var(--font-weight-medium);
 
   & span {
-    color: var(--colour-text-muted);
     font-size: 1rem;
     font-weight: var(--font-weight-body);
   }
@@ -147,26 +131,22 @@
   gap: 28px;
   padding-top: var(--space-4);
 
-  /* The Save button has a disabled look of its own */
-  &:disabled > :not(.actions) {
+  &:disabled {
     opacity: 0.5;
+  }
+
+  @media (width < 900px) {
+    flex: 1;
+    align-content: start;
+    padding-bottom: var(--space-5);
   }
 }
 
 .field {
   display: grid;
   gap: 10px;
-  padding-top: 18px;
-  border-top: var(--border-thin) solid var(--colour-divider);
 }
 
 .label {
   font-weight: var(--font-weight-label);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  align-items: center;
 }
