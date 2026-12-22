@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { XIcon } from "@phosphor-icons/react";
-import tap from "@/styles/tapArea.module.css";
+import { Button } from "@/components/ui/Button";
 import styles from "./ColourSwatches.module.css";
 
 import type { ExtractedColor } from "@shared/types";
@@ -27,17 +27,19 @@ export function ColourSwatches({ colours, onChange }: ColourSwatchesProps) {
   return (
     <div ref={swatchesRef} className={styles.swatches}>
       {colours.map((colour, index) => (
-        <span key={index} className={styles.swatch} style={{ backgroundColor: colour.hex }}>
-          <input type="color" value={colour.hex} aria-label={`Colour ${index + 1}, ${colour.hex}`} onChange={event => replace(index, event.currentTarget.value)} />
+        <span key={index} className={styles.swatch}>
+          <span className={styles.colour} style={{ backgroundColor: colour.hex }}>
+            <input type="color" value={colour.hex} aria-label={`Colour ${index + 1}, ${colour.hex}`} onChange={event => replace(index, event.currentTarget.value)} />
+          </span>
           <button type="button" className={styles.remove} aria-label={`Remove colour ${index + 1}`} onClick={() => remove(index)}>
             <XIcon weight="bold" aria-hidden="true" />
           </button>
         </span>
       ))}
       {colours.length < MAXIMUM_COLOURS && (
-        <button type="button" className={`${styles.add} ${tap.tapArea}`} aria-label="Add a colour" onClick={() => onChange([...colours, { hex: "#808080" }])}>
-          +
-        </button>
+        <Button type="button" className={styles.add} onClick={() => onChange([...colours, { hex: "#808080" }])}>
+          Add a colour
+        </Button>
       )}
     </div>
   );
