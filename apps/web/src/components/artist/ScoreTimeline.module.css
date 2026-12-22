@@ -30,7 +30,10 @@
   }
 }
 
+/* Covers the chart, so a tap between two covers counts */
 .points {
+  position: absolute;
+  inset: 0;
   list-style: none;
 }
 
@@ -113,4 +116,22 @@
   color: var(--colour-text-muted);
   font-size: 0.85rem;
   white-space: nowrap;
+
+  @media (width < 560px) {
+    &:not([data-shown-on~="phone"]) {
+      display: none;
+    }
+  }
+
+  @media (560px <= width < 1000px) {
+    &:not([data-shown-on~="tablet"]) {
+      display: none;
+    }
+  }
+
+  @media (width >= 1000px) {
+    &:not([data-shown-on~="desktop"]) {
+      display: none;
+    }
+  }
 }

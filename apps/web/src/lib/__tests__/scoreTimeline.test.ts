@@ -54,6 +54,20 @@ describe("timelinePoints", () => {
       { score: 70, year: 2020 },
       { score: 80, year: 2021 },
     ]);
-    expect(points.map(point => point.showYear)).toEqual([true, false, true]);
+    expect(points.map(point => point.yearShownOn.includes("desktop"))).toEqual([true, false, true]);
+  });
+
+  it.each([
+    ["phone", 288],
+    ["tablet", 520],
+    ["desktop", 930],
+  ] as const)("keeps the years on a %s at least 42px apart, however many releases there are", (size, chartWidth) => {
+    for (let count = 2; count <= 60; count++) {
+      const releases = Array.from({ length: count }, (_, index) => ({ score: 70, year: 1960 + index }));
+      const shown = timelinePoints(releases).filter(point => point.yearShownOn.includes(size));
+      const gaps = shown.slice(1).map((point, index) => ((point.x - shown[index].x) / 100) * chartWidth);
+      expect(shown.length).toBeGreaterThan(1);
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(42);
+    }
   });
 });
