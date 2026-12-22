@@ -4,7 +4,7 @@
   justify-content: center;
   gap: var(--space-1);
   padding: 12px 20px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   font-weight: var(--font-weight-label);
   line-height: 1.2;
   white-space: nowrap;

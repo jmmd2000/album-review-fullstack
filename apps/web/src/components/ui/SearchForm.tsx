@@ -6,11 +6,13 @@ interface SearchFormProps {
   label: string;
   defaultValue: string;
   placeholder?: string;
+  /** Gives a long placeholder more room, and fills the page on a phone */
+  wide?: boolean;
   onSearch: (value: string) => void;
 }
 
 /** A search box that searches on Enter, and clears the search when emptied. */
-export function SearchForm({ label, defaultValue, placeholder = "Search", onSearch }: SearchFormProps) {
+export function SearchForm({ label, defaultValue, placeholder = "Search", wide = false, onSearch }: SearchFormProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const lastSearch = useRef(defaultValue);
 
@@ -29,7 +31,7 @@ export function SearchForm({ label, defaultValue, placeholder = "Search", onSear
 
   return (
     <form
-      className={styles.form}
+      className={wide ? `${styles.form} ${styles.wide}` : styles.form}
       role="search"
       onSubmit={event => {
         event.preventDefault();

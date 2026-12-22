@@ -1,13 +1,13 @@
 .switch {
   display: inline-flex;
   padding: 4px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--colour-panel);
 }
 
 .option {
   padding: 7px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-tag);
   color: var(--colour-text-muted);
   font-weight: var(--font-weight-label);
   cursor: pointer;

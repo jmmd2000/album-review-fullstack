@@ -1,6 +1,6 @@
 .chip {
   padding: 7px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--colour-panel);
   font-size: 0.95rem;
   cursor: pointer;

@@ -9,6 +9,10 @@
   display: grid;
   gap: 14px;
   padding-block: 22px;
+
+  &:first-child {
+    padding-top: 0;
+  }
 }
 
 .heading {
@@ -31,6 +35,8 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
   gap: 0 clamp(20px, 2.4vw, 36px);
+  /* Cuts off the lines of the first row, which sit one pixel above the list */
+  overflow: clip;
   list-style: none;
 }
 
@@ -39,6 +45,7 @@
   grid-template-columns: 30px minmax(0, 1fr);
   gap: 12px;
   align-items: center;
+  margin-top: calc(-1 * var(--border-thin));
   padding-block: 7px;
   border-top: var(--border-thin) solid var(--colour-divider);
 

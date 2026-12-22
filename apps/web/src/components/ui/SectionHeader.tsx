@@ -10,7 +10,7 @@ interface SectionHeaderProps {
   link?: ReactNode;
 }
 
-/** A section's heading, ruled off underneath. */
+/** A section's heading, with room for a note or a link at the other end. */
 export function SectionHeader({ title, aside, link }: SectionHeaderProps) {
   return (
     <div className={styles.shell}>

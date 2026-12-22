@@ -1,0 +1,16 @@
+/* A box that takes text, a date or a choice. Each component adds its own size and padding. */
+.field {
+  border-radius: var(--radius-control);
+  background: var(--colour-field);
+  box-shadow: inset 0 0 0 var(--border-thin) var(--colour-field-edge);
+  color: var(--colour-foreground);
+
+  &::placeholder {
+    color: var(--colour-text-muted);
+  }
+
+  /* The focus outline covers the edge, so a focused field shows one line and stays the same size */
+  &:focus-visible {
+    outline-offset: calc(-1 * var(--border-thick));
+  }
+}

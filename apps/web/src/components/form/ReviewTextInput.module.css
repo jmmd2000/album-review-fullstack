@@ -20,7 +20,7 @@
   & button {
     position: relative;
     padding: 6px 12px;
-    border-radius: var(--radius-tag);
+    border-radius: var(--radius-control);
     background: var(--colour-panel);
     cursor: pointer;
 
@@ -46,14 +46,7 @@
   width: 100%;
   min-height: 220px;
   padding: 18px;
-  border-radius: 6px;
-  background: var(--colour-panel);
   font-size: 1.1rem;
   line-height: 1.6;
   resize: vertical;
-
-  &:focus {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--colour-text-faint);
-  }
 }

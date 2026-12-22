@@ -24,6 +24,10 @@
 
 .list {
   list-style: none;
+
+  & li + li {
+    border-top: var(--border-thin) solid var(--colour-divider);
+  }
 }
 
 .row {
@@ -32,7 +36,6 @@
   gap: 14px;
   align-items: center;
   padding-block: 12px;
-  border-top: var(--border-thin) solid var(--colour-divider);
 
   & img {
     width: 48px;
@@ -79,6 +82,5 @@
 
 .empty {
   padding-block: 12px;
-  border-top: var(--border-thin) solid var(--colour-divider);
   color: var(--colour-text-muted);
 }

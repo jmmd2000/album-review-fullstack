@@ -10,7 +10,7 @@ interface OptionSwitchProps<Value extends string> {
   disabled?: boolean;
 }
 
-/** A pill of options where one is pressed, the same as the Stats view switch. */
+/** A row of options where one is pressed, the same as the Stats view switch. */
 export function OptionSwitch<Value extends string>({ label, options, value, onChange, disabled = false }: OptionSwitchProps<Value>) {
   return (
     <div className={switchStyles.switch} role="group" aria-label={label}>

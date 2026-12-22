@@ -15,7 +15,7 @@
   width: 36px;
   height: 36px;
   border: var(--border-thin) solid var(--colour-divider);
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-control);
 }
 
 /* the real colour input covers the swatch, so clicking anywhere on it opens the picker */

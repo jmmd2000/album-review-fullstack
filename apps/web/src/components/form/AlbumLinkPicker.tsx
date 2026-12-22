@@ -7,6 +7,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { describeResults } from "@/lib/describeResults";
 import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
+import field from "@/styles/field.module.css";
 import styles from "./AlbumLinkPicker.module.css";
 
 import type { RefObject } from "react";
@@ -71,7 +72,7 @@ function AlbumSearch({ initialText, onPick }: AlbumSearchProps) {
   return (
     <div className={styles.search}>
       <input
-        className={styles.input}
+        className={`${field.field} ${styles.input}`}
         type="search"
         aria-label="Search reviewed albums"
         placeholder="Search reviewed albums"

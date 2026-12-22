@@ -63,7 +63,8 @@ test("search results show the current score after a review is saved, edited and 
   );
   const card = cardFor(page, album.name);
   await page.goto(`/search?query=spec`);
-  await expect(card.getByTitle("Unrated")).toBeVisible();
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-tier]")).toHaveCount(0);
 
   await card.getByRole("link").click();
   await saveWithRating(page, 6);
@@ -81,5 +82,6 @@ test("search results show the current score after a review is saved, edited and 
   await page.getByRole("button", { name: "Delete review" }).click();
   await expect(page).toHaveURL(/\/albums$/, { timeout: 15000 });
   await goBackToSearch(page);
-  await expect(card.getByTitle("Unrated")).toBeVisible();
+  await expect(card).toBeVisible();
+  await expect(card.locator("[data-tier]")).toHaveCount(0);
 });

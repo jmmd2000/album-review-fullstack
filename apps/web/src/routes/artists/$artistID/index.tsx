@@ -129,6 +129,23 @@ function RouteComponent() {
         listening={isAdmin ? { plays: plays?.plays ?? null, minutes: plays?.minutes ?? null, firstPlayedAt: plays?.firstPlayedAt ?? null } : undefined}
       />
 
+      <section className={styles.section}>
+        <SectionHeader
+          title="Albums"
+          aside={offersSorts ? undefined : "Newest first"}
+          link={offersSorts && <OptionSwitch label="Sort albums by" options={ALBUM_SORTS} value={albumSortShown} onChange={setAlbumSort} disabled={plays === null} />}
+        />
+        <CardGrid>
+          {albumsShown.map(album => (
+            <AlbumCard
+              key={album.spotifyID}
+              album={album}
+              subtitle={albumAmounts !== null && albumSortShown !== "newest" ? describeAmount(albumAmounts[album.spotifyID] ?? 0, albumSortShown) : String(album.releaseYear)}
+            />
+          ))}
+        </CardGrid>
+      </section>
+
       {albumsOldestFirst.length > 1 && (
         <section className={styles.section}>
           <SectionHeader title="Score over time" />
@@ -160,23 +177,6 @@ function RouteComponent() {
           )}
         </section>
       )}
-
-      <section className={styles.section}>
-        <SectionHeader
-          title="Albums"
-          aside={offersSorts ? undefined : "Newest first"}
-          link={offersSorts && <OptionSwitch label="Sort albums by" options={ALBUM_SORTS} value={albumSortShown} onChange={setAlbumSort} disabled={plays === null} />}
-        />
-        <CardGrid>
-          {albumsShown.map(album => (
-            <AlbumCard
-              key={album.spotifyID}
-              album={album}
-              subtitle={albumAmounts !== null && albumSortShown !== "newest" ? describeAmount(albumAmounts[album.spotifyID] ?? 0, albumSortShown) : String(album.releaseYear)}
-            />
-          ))}
-        </CardGrid>
-      </section>
 
       {featuredAlbums.length > 0 && (
         <section className={styles.section}>
