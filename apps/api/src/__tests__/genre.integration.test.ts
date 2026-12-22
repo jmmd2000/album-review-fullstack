@@ -2,8 +2,10 @@ import { db, closeDatabase, query } from "@/db/client";
 import { genres } from "@/db/schema";
 import { mockReviewData, mockUpdateData } from "./constants";
 import { resetTables } from "./testUtils";
-import { beforeEach, afterEach, afterAll, test, expect } from "vitest";
+import { beforeEach, afterEach, afterAll, test, expect, describe } from "vitest";
 import type { Genre } from "@shared/types";
+import { GenreModel } from "@/api/models/Genre";
+import { PlayedTrackModel } from "@/api/models/PlayedTrack";
 import { api } from "./apiRequest";
 import { adminCookie } from "./adminCookie";
 
@@ -124,6 +126,46 @@ test("deleting album clears unused genres", async () => {
   // The album list leaves out genres with no albums, so read the table itself
   const rows = await db.select().from(genres);
   expect(rows).toHaveLength(0);
+});
+
+describe("a genre that a played artist has", () => {
+  const playedArtistID = "played-artist";
+
+  const genresOfPlayedArtist = async () => {
+    const result = await query("SELECT g.slug FROM played_artist_genres pag JOIN genres g ON g.id = pag.genre_id WHERE pag.artist_spotify_id = $1", [playedArtistID]);
+    return result.rows.map(row => row.slug);
+  };
+
+  beforeEach(async () => {
+    await api.post("/api/albums/create", mockReviewData, authCookie);
+    await PlayedTrackModel.saveTracks([
+      {
+        id: "played-track",
+        name: "Track",
+        duration_ms: 200000,
+        artists: [{ id: playedArtistID, name: "Artist" }],
+        album: { id: "played-album", name: "Album", release_date: "2024-01-01", images: [], artists: [{ id: playedArtistID, name: "Artist" }] },
+      },
+    ]);
+    const pop = await GenreModel.findBySlug("pop");
+    await PlayedTrackModel.saveGenres(playedArtistID, [pop.id]);
+  });
+
+  test("stays on the artist when the last review with it drops it, and leaves the public list", async () => {
+    const { album } = await (await api.get(`/api/albums/${albumID}`)).json();
+
+    expect((await api.put(`/api/albums/${albumID}/edit`, { ...mockUpdateData, album }, authCookie)).status).toBe(200);
+
+    expect(await genresOfPlayedArtist()).toEqual(["pop"]);
+    const { genres: listed } = await (await api.get("/api/albums")).json();
+    expect(listed.map((genre: Genre) => genre.slug)).not.toContain("pop");
+  });
+
+  test("stays on the artist when the last review with it is deleted", async () => {
+    expect((await api.delete(`/api/albums/${albumID}`, authCookie)).status).toBe(204);
+
+    expect(await genresOfPlayedArtist()).toEqual(["pop"]);
+  });
 });
 
 test("genre filter is kept when a search term is also present", async () => {

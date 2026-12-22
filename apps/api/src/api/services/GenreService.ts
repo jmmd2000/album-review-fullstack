@@ -87,15 +87,20 @@ export class GenreService {
     return filtered;
   }
 
+  /**
+   * Deletes the genres that no album has. A genre that a played artist has stays, because deleting it would take it from the artist,
+   * and only its links to related genres go.
+   */
   static async deleteIfUnused(genreIDs: number[], executor: Executor = db) {
     const usageCounts = await GenreModel.getAlbumCountsByGenreIDs(genreIDs, executor);
+    const playedGenreIDs = await GenreModel.getGenreIDsOfPlayedArtists(genreIDs, executor);
 
     for (const genreID of genreIDs) {
       const usageCount = usageCounts.get(genreID) ?? 0;
 
       if (usageCount === 0) {
         await GenreModel.deleteRelatedGenresByID(genreID, executor);
-        await GenreModel.deleteGenreByID(genreID, executor);
+        if (!playedGenreIDs.has(genreID)) await GenreModel.deleteGenreByID(genreID, executor);
       }
     }
   }

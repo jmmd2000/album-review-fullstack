@@ -1,4 +1,4 @@
-import { albumGenres, genres, relatedGenres } from "@/db/schema";
+import { albumGenres, genres, playedArtistGenres, relatedGenres } from "@/db/schema";
 import { db, type Executor } from "@/db/client";
 import type { Genre, GenreCount } from "@shared/types";
 import { and, asc, count, desc, eq, inArray, or, sql } from "drizzle-orm";
@@ -138,6 +138,13 @@ export class GenreModel {
       map.set(row.genreID, row.count);
     }
     return map;
+  }
+
+  /** The given genres that a played artist has. */
+  static async getGenreIDsOfPlayedArtists(genreIDs: number[], executor: Executor = db): Promise<Set<number>> {
+    if (genreIDs.length === 0) return new Set();
+    const rows = await executor.selectDistinct({ genreID: playedArtistGenres.genreID }).from(playedArtistGenres).where(inArray(playedArtistGenres.genreID, genreIDs));
+    return new Set(rows.map(row => row.genreID));
   }
 
   static async deleteRelatedGenresByID(genreID: number, executor: Executor = db) {
