@@ -152,3 +152,36 @@ test("the totals, the list and the charts move to new dates together", async ({ 
   held[1]();
   await expect(main(page).getByText(/^Busiest:/)).toContainText("5,555");
 });
+
+test("each chart is one Tab stop with arrow keys inside it, and the totals are read out", async ({ page }) => {
+  await fakeListening(page);
+  const week = Array.from({ length: 7 }, (_, weekday) => Array.from({ length: 24 }, (_, hour) => weekday * 24 + hour));
+  const timeline = ["2026-10-01", "2026-10-02", "2026-10-03"].map(start => ({ start, plays: PLAYS, minutes: MINUTES }));
+  await page.route(
+    url => url.pathname === "/api/listening/over-time",
+    route => route.fulfill({ json: { unit: "day", timeline, clock: { plays: week, minutes: week } } })
+  );
+  await page.goto("/stats?view=listening&by=plays");
+  await expect(page.locator("main + [role=status]")).toHaveText("Artists: 7,391 plays by 1 artist in the last 4 weeks");
+  const bars = page.getByRole("grid", { name: "Plays by day" }).getByRole("gridcell");
+  const clock = page.getByRole("grid", { name: "Plays by weekday and hour" }).getByRole("gridcell");
+  await expect(clock).toHaveCount(168);
+
+  await bars.first().focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(bars.nth(1)).toBeFocused();
+
+  await page.keyboard.press("Tab");
+  await expect(clock.first()).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowRight");
+  await expect(clock.nth(25)).toBeFocused();
+  await expect(main(page).getByText("Tuesdays at 1am: 25 plays")).toBeVisible();
+
+  await page.keyboard.press("Tab");
+  await expect(clock.and(page.locator(":focus"))).toHaveCount(0);
+  await page.keyboard.press("Shift+Tab");
+  await expect(clock.nth(25)).toBeFocused();
+  await page.keyboard.press("Shift+Tab");
+  await expect(bars.nth(1)).toBeFocused();
+});

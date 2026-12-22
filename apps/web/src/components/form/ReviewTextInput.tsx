@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { Toolbar } from "@base-ui/react/toolbar";
 import { formatSelection, linkAlbumSelection } from "@/lib/reviewForm";
 import { toast } from "@/lib/toast";
 import { AlbumLinkPicker } from "@/components/form/AlbumLinkPicker";
@@ -58,19 +59,19 @@ export function ReviewTextInput({ value, onChange }: ReviewTextInputProps) {
       <label className={styles.label} htmlFor="review-text">
         Review
       </label>
-      <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
-        <button type="button" onClick={() => applyFormat("bold")}>
+      <Toolbar.Root className={styles.toolbar} aria-label="Formatting">
+        <Toolbar.Button onClick={() => applyFormat("bold")}>
           <b>Bold</b>
-        </button>
-        <button type="button" onClick={() => applyFormat("italic")}>
+        </Toolbar.Button>
+        <Toolbar.Button onClick={() => applyFormat("italic")}>
           <i>Italic</i>
-        </button>
-        <button type="button" onClick={() => applyFormat("underline")}>
+        </Toolbar.Button>
+        <Toolbar.Button onClick={() => applyFormat("underline")}>
           <u>Underline</u>
-        </button>
-        <button type="button" className={styles.colour} onClick={() => applyFormat("colour")}>
+        </Toolbar.Button>
+        <Toolbar.Button className={styles.colour} onClick={() => applyFormat("colour")}>
           Colour
-        </button>
+        </Toolbar.Button>
         <AlbumLinkPicker
           selectedText={albumSelection ? value.slice(albumSelection.start, albumSelection.end) : null}
           onOpenRequest={() => setAlbumSelection(readSelection())}
@@ -78,7 +79,7 @@ export function ReviewTextInput({ value, onChange }: ReviewTextInputProps) {
           onPick={linkAlbum}
           returnFocusTo={textareaRef}
         />
-      </div>
+      </Toolbar.Root>
       <textarea id="review-text" ref={textareaRef} className={styles.text} value={value} onChange={event => onChange(event.currentTarget.value)} />
     </div>
   );

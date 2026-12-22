@@ -1,6 +1,7 @@
 import { memo, useState } from "react";
 import { OptionSwitch } from "@/components/ui/OptionSwitch";
 import { SectionHeader } from "@/components/ui/SectionHeader";
+import { useArrowKeys } from "@/hooks/useArrowKeys";
 import { describeAmount, roundedTop } from "@/lib/listening";
 import styles from "./MonthlyListening.module.css";
 
@@ -93,6 +94,8 @@ const MonthBars = memo(function MonthBars({ months, view, onPoint }: MonthBarsPr
   const worstRank = Math.max(1, ...months.map(month => month.rank ?? 0));
   const labelEvery = months.length > MONTHLY_LABEL_LIMIT ? null : 3;
 
+  const { onKeyDown, tabIndexOf, setCurrent } = useArrowKeys(months.length, months.length);
+
   const barHeight = (month: Month) => {
     if (view !== "rank") return top > 0 ? amountOf(month) / top : 0;
     if (month.rank === null || month.rank === undefined) return 0;
@@ -107,16 +110,27 @@ const MonthBars = memo(function MonthBars({ months, view, onPoint }: MonthBarsPr
   };
 
   return (
-    <div className={styles.chart}>
+    <div className={styles.chart} role="grid" aria-label="Listening by month" onKeyDown={onKeyDown}>
       <div className={styles.axis} aria-hidden="true">
         <span>{view === "rank" ? "#1" : top.toLocaleString("en-GB")}</span>
         <span>{view !== "rank" && Number.isInteger(half) ? half.toLocaleString("en-GB") : ""}</span>
         <span>{view === "rank" ? "" : "0"}</span>
       </div>
-      <ol className={styles.months} data-dense={months.length > MONTHLY_LABEL_LIMIT * 2 || undefined} onMouseLeave={() => onPoint(null)}>
+      <ol className={styles.months} role="row" data-dense={months.length > MONTHLY_LABEL_LIMIT * 2 || undefined} onMouseLeave={() => onPoint(null)}>
         {months.map((month, index) => {
           return (
-            <li key={month.month} tabIndex={0} aria-label={describeMonth(month, view)} onMouseEnter={() => onPoint(index)} onFocus={() => onPoint(index)} onBlur={() => onPoint(null)}>
+            <li
+              key={month.month}
+              role="gridcell"
+              tabIndex={tabIndexOf(index)}
+              aria-label={describeMonth(month, view)}
+              onMouseEnter={() => onPoint(index)}
+              onFocus={() => {
+                setCurrent(index);
+                onPoint(index);
+              }}
+              onBlur={() => onPoint(null)}
+            >
               <span className={styles.barArea}>
                 <span className={styles.bar} style={{ height: `${barHeight(month) * 100}%` }} />
               </span>

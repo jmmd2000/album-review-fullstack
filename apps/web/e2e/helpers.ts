@@ -7,6 +7,11 @@ import { capturedAlbum, ratingFor, type ReviewFixture } from "../../api/src/db/f
 
 dotenv.config({ path: path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../.env"), quiet: true });
 
+/** Waits until React has connected the page's controls. Only then does the theme button know which theme shows. */
+export async function waitForHydration(page: Page): Promise<void> {
+  await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", /true|false/, { timeout: 15000 });
+}
+
 /** Opens the lock menu in the nav, retrying until hydration has wired up the button. */
 export async function openAdminMenu(page: Page, expected: Locator): Promise<void> {
   await expect(async () => {

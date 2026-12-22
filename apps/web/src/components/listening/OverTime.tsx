@@ -3,6 +3,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { bucketLabel, describeAmount, roundedTop, type ListeningKind, type RankBy } from "@/lib/listening";
+import { useArrowKeys } from "@/hooks/useArrowKeys";
 import switchStyles from "@/components/stats/ViewSwitch.module.css";
 import styles from "./OverTime.module.css";
 
@@ -110,17 +111,29 @@ function TimelineChart({ unit, timeline, by }: { unit: Unit; timeline: Bucket[];
 const TimelineBars = memo(function TimelineBars({ unit, timeline, by, onPoint }: { unit: Unit; timeline: Bucket[]; by: RankBy; onPoint: (index: number | null) => void }) {
   const top = roundedTop(Math.max(0, ...timeline.map(bucket => bucket.amount)));
   const labelEvery = Math.ceil(timeline.length / MAX_LABELS);
+  const { onKeyDown, tabIndexOf, setCurrent } = useArrowKeys(timeline.length, timeline.length);
 
   return (
-    <div className={styles.chart}>
+    <div className={styles.chart} role="grid" aria-label={`${by === "plays" ? "Plays" : "Minutes"} by ${unit}`} onKeyDown={onKeyDown}>
       <div className={styles.axis} aria-hidden="true">
         <span>{top.toLocaleString("en-GB")}</span>
         <span>{(top / 2).toLocaleString("en-GB")}</span>
         <span>0</span>
       </div>
-      <ol className={styles.bars} onMouseLeave={() => onPoint(null)}>
+      <ol className={styles.bars} role="row" onMouseLeave={() => onPoint(null)}>
         {timeline.map((bucket, index) => (
-          <li key={bucket.start} tabIndex={0} aria-label={describeBucket(bucket, unit, by)} onMouseEnter={() => onPoint(index)} onFocus={() => onPoint(index)} onBlur={() => onPoint(null)}>
+          <li
+            key={bucket.start}
+            role="gridcell"
+            tabIndex={tabIndexOf(index)}
+            aria-label={describeBucket(bucket, unit, by)}
+            onMouseEnter={() => onPoint(index)}
+            onFocus={() => {
+              setCurrent(index);
+              onPoint(index);
+            }}
+            onBlur={() => onPoint(null)}
+          >
             <span className={styles.bar} style={{ height: `${top > 0 ? (bucket.amount / top) * 100 : 0}%` }} />
             <span className={styles.label}>{index % labelEvery === 0 ? bucketLabel(bucket.start, unit, false) : ""}</span>
           </li>
@@ -151,21 +164,29 @@ function ListeningClock({ clock, by }: { clock: number[][]; by: RankBy }) {
 /** The clock's cells. Like the bars, they don't re-render when the pointer moves, and the outline is plain CSS. */
 const ClockCells = memo(function ClockCells({ clock, by, onPoint }: { clock: number[][]; by: RankBy; onPoint: (pointed: { weekday: number; hour: number } | null) => void }) {
   const most = Math.max(1, ...clock.flat());
+  const hoursInDay = clock[0].length;
+  const { onKeyDown, tabIndexOf, setCurrent } = useArrowKeys(clock.length * hoursInDay, hoursInDay);
 
   return (
-    <div className={styles.clock} onMouseLeave={() => onPoint(null)}>
+    <div className={styles.clock} role="grid" aria-label={`${by === "plays" ? "Plays" : "Minutes"} by weekday and hour`} onKeyDown={onKeyDown} onMouseLeave={() => onPoint(null)}>
       {clock.map((hours, weekday) => (
-        <div key={WEEKDAYS[weekday]} className={styles.clockRow}>
-          <span className={styles.weekday}>{WEEKDAYS[weekday]}</span>
+        <div key={WEEKDAYS[weekday]} className={styles.clockRow} role="row">
+          <span className={styles.weekday} aria-hidden="true">
+            {WEEKDAYS[weekday]}
+          </span>
           {hours.map((amount, hour) => (
             <span
               key={hour}
               className={styles.cell}
-              tabIndex={0}
+              role="gridcell"
+              tabIndex={tabIndexOf(weekday * hoursInDay + hour)}
               aria-label={describeHour(clock, weekday, hour, by)}
               style={{ opacity: amount === 0 ? 0.06 : 0.15 + (amount / most) * 0.85 }}
               onMouseEnter={() => onPoint({ weekday, hour })}
-              onFocus={() => onPoint({ weekday, hour })}
+              onFocus={() => {
+                setCurrent(weekday * hoursInDay + hour);
+                onPoint({ weekday, hour });
+              }}
               onBlur={() => onPoint(null)}
             />
           ))}
