@@ -1,7 +1,7 @@
 .viewport {
   position: fixed;
   right: var(--page-gutter);
-  bottom: var(--space-4);
+  bottom: calc(var(--bottom-bar-height, 0px) + var(--space-4));
   z-index: var(--z-toast);
   width: min(22rem, calc(100vw - 2 * var(--page-gutter)));
 }

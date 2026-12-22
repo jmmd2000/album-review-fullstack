@@ -3,8 +3,6 @@ import { scoreTier } from "@shared/helpers/ratingTiers";
 import { formatDuration } from "@shared/helpers/formatDuration";
 import { tierFillVar } from "@/lib/tierColours";
 import { splitFeatures } from "@/lib/trackFeatures";
-import { RollingText } from "@/components/ui/RollingText";
-import { TierWordChip } from "@/components/ui/TierWordChip";
 import styles from "./TrackRater.module.css";
 
 import type { CSSProperties } from "react";
@@ -33,29 +31,26 @@ export function TrackRater({ tracks, onRate, onPick }: TrackRaterProps) {
         // Track ratings are out of 10, and the tiers are out of 100
         const tier = rating > 0 ? scoreTier(rating * 10) : "Unrated";
         const { title, featuring } = splitFeatures(track.name, track.features);
+        const guests = featuring.length > 0 ? ` feat. ${featuring.join(", ")}` : "";
         const style = { "--tier-fill": tierFillVar(tier) } as CSSProperties;
 
         return (
           <li key={track.spotifyID} className={styles.row} style={style}>
             <span className={styles.position}>{index + 1}</span>
-            <span className={styles.name}>
-              {title}
-              {featuring.length > 0 && <span className={styles.soft}> feat. {featuring.join(", ")}</span>}
+            <span className={styles.track}>
+              <span className={styles.name} title={`${title}${guests}`}>
+                {title}
+                {guests && <span className={styles.guests}>{guests}</span>}
+              </span>
               <span className={styles.duration}>{formatDuration(track.duration, "short")}</span>
             </span>
-            <TierWordChip tier={tier}>
-              <RollingText text={tier} value={rating} />
-            </TierWordChip>
-
-            <div className={styles.controls}>
-              <RatingSteps trackName={track.name} rating={rating} onRate={step => onRate(index, step)} />
-              <button type="button" className={styles.pick} data-pick="best" aria-pressed={track.pick === "best"} onClick={() => onPick(index, track.pick === "best" ? null : "best")}>
-                Best
-              </button>
-              <button type="button" className={styles.pick} data-pick="worst" aria-pressed={track.pick === "worst"} onClick={() => onPick(index, track.pick === "worst" ? null : "worst")}>
-                Worst
-              </button>
-            </div>
+            <RatingSteps trackName={track.name} rating={rating} onRate={step => onRate(index, step)} />
+            <button type="button" className={styles.pick} data-pick="best" aria-pressed={track.pick === "best"} onClick={() => onPick(index, track.pick === "best" ? null : "best")}>
+              Best
+            </button>
+            <button type="button" className={styles.pick} data-pick="worst" aria-pressed={track.pick === "worst"} onClick={() => onPick(index, track.pick === "worst" ? null : "worst")}>
+              Worst
+            </button>
           </li>
         );
       })}

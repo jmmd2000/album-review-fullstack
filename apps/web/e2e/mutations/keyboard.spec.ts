@@ -129,6 +129,33 @@ test.describe("the review form", () => {
     await expect(announcement(page)).toHaveText("No reviewed album matches that.");
   });
 
+  test("no control has the focus while it is under the bar with the score on a phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole("button", { name: "Cancel" }).focus();
+    const saveButton = page.getByRole("button", { name: "Save review" });
+    const hidden: string[] = [];
+    let stops = 0;
+
+    await page.keyboard.press("Tab");
+    while (!(await saveButton.evaluate(button => button === document.activeElement))) {
+      stops++;
+      const control = await page.evaluate(() => {
+        const focused = document.activeElement;
+        if (!focused) return null;
+        // A checkbox is drawn by its label
+        const drawn = focused.closest("label") ?? focused;
+        const { left, width, bottom } = drawn.getBoundingClientRect();
+        const atItsBottomEdge = document.elementFromPoint(left + width / 2, bottom - 2);
+        return { name: focused.getAttribute("aria-label") ?? focused.textContent, isCovered: !drawn.contains(atItsBottomEdge) && !atItsBottomEdge?.contains(drawn) };
+      });
+      if (!control || control.isCovered) hidden.push(control?.name ?? "nothing focused");
+      await page.keyboard.press("Tab");
+    }
+
+    expect(stops).toBeGreaterThan(twoArtistAlbum.tracks.length);
+    expect(hidden).toEqual([]);
+  });
+
   test("each artist checkbox names its artist", async ({ page }) => {
     for (const artist of twoArtistAlbum.artists) {
       await expect(page.getByRole("checkbox", { name: `Credited, ${artist.name}` })).toBeVisible();

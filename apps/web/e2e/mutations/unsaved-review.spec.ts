@@ -59,6 +59,40 @@ for (const form of forms) {
   });
 }
 
+test("a review and a draft that both fail to save lose nothing, and the review can be saved again", async ({ page }) => {
+  const saves: unknown[] = [];
+  await page.route(
+    url => url.pathname === "/api/albums/create",
+    route => {
+      saves.push(route.request().postDataJSON());
+      return saves.length === 1 ? route.fulfill({ status: 500, json: { message: "Internal server error" } }) : route.fulfill({ status: 201 });
+    }
+  );
+  await page.route(
+    url => url.pathname === `/api/drafts/${newAlbum.spotifyID}`,
+    route => route.fulfill({ status: 500, json: { message: "Internal server error" } })
+  );
+  await page.goto(`/albums/${newAlbum.spotifyID}/create`);
+  await rateTracks(
+    page,
+    newAlbum.tracks.map((_, index) => (index % 10) + 1)
+  );
+  await page.getByRole("button", { name: "Best" }).first().click();
+  await page.getByRole("slider", { name: "Bonus" }).fill("2.5");
+  await page.getByRole("button", { name: "Add neo soul" }).click();
+  await reviewText(page).fill("Typed before both saves failed");
+  await expect(page.getByRole("main").getByText(/^Draft not saved/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Save review" }).click();
+  await expect(page.getByText(/^Review not saved/)).toBeVisible();
+  await expect(page.getByRole("main").getByText(/^Draft not saved/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Save review" }).click();
+  await expect.poll(() => saves.length).toBe(2);
+  expect(saves[0]).toMatchObject({ reviewContent: "Typed before both saves failed", bonus: 2.5, genres: ["neo soul"] });
+  expect(saves[1]).toEqual(saves[0]);
+});
+
 /** Logs in through the notice, saves, and checks the album page shows what was typed before the login ended. */
 async function logInAndSave(page: Page, albumID: string, text: string) {
   const notice = page.getByRole("main").filter({ has: page.getByText("Log in to save this review.") });
