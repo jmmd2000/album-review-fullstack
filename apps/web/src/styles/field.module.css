@@ -9,8 +9,8 @@
     color: var(--colour-text-muted);
   }
 
-  /* The focus outline sits against the edge, so the two read as one line */
+  /* The focus outline covers the edge, so a focused field shows one line and stays the same size */
   &:focus-visible {
-    outline-offset: 0;
+    outline-offset: calc(-1 * var(--border-thick));
   }
 }
