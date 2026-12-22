@@ -19,9 +19,11 @@ function spacedWords(text: string): string {
   return ` ${words.join(" ")} `;
 }
 
-/** Whether the text has the artist's name in it as whole words, so "Ty" isn't found in "Pretty". */
+/** Whether the text has the artist's name in it as whole words, so "Ty" isn't found in "Pretty". The name can have 's after it. */
 function namesArtist(text: string, artistName: string): boolean {
-  return spacedWords(text).includes(spacedWords(artistName));
+  const words = spacedWords(text);
+  const name = spacedWords(artistName);
+  return words.includes(name) || words.replaceAll("'s ", " ").includes(name);
 }
 
 /** Returns the features that the track's title doesn't already name. */

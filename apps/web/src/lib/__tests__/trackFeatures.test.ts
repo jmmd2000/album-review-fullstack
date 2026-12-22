@@ -27,6 +27,10 @@ describe("extraFeatures with names inside words", () => {
   it("finds names with symbols and curly apostrophes", () => {
     expect(extraFeatures("Song (feat. Ty Dolla $ign & Guns N’ Roses) - Remix", [{ name: "Ty Dolla $ign" }, { name: "Guns N' Roses" }])).toEqual([]);
   });
+
+  it.each(["Mr. Brightside - Jacques Lu Cont's Thin White Duke Mix", "Mr. Brightside - Jacques Lu Cont’s Thin White Duke Mix"])("finds a name with 's after it in %s", title => {
+    expect(extraFeatures(title, [{ name: "Jacques Lu Cont" }])).toEqual([]);
+  });
 });
 
 describe("splitFeatures", () => {
