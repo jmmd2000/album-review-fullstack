@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { REVIEWED, capturedAlbum } from "../../../api/src/db/fixtures/fixtures";
-import { cardLinks, waitForHydration } from "../helpers";
+import { cardLinks, openAdminMenu, waitForHydration } from "../helpers";
 
 import type { Page } from "@playwright/test";
 
@@ -8,6 +8,7 @@ const album = capturedAlbum(REVIEWED[0].spotifyID);
 
 const heading = (page: Page) => page.getByRole("main").getByRole("heading", { level: 1 });
 const announcement = (page: Page) => page.locator("main + [role=status]");
+const lockButton = (page: Page) => page.getByRole("button", { name: "Admin", exact: true });
 
 async function searchAlbums(page: Page, text: string) {
   const searchBox = page.getByRole("searchbox", { name: "Search albums" });
@@ -53,18 +54,28 @@ test("opening a page moves the focus to its heading, and the first page of a vis
   await expect(heading(page)).toBeFocused();
 });
 
-test("a failed login is tied to the password box", async ({ page }) => {
+test("a failed login is tied to the password box, and closing the menu gives the focus back to the lock", async ({ page }) => {
   await page.route(
     url => url.pathname === "/api/auth/login",
     route => route.fulfill({ status: 401, json: { message: "Wrong password" } })
   );
-  await page.goto("/login");
+  await page.goto("/albums");
+  await waitForHydration(page);
   const password = page.getByLabel("Password");
-  await expect(password).toBeFocused();
+  await openAdminMenu(page, password);
   await password.fill("not the password");
   await page.getByRole("button", { name: "Log in" }).click();
 
   await expect(page.getByRole("alert")).toHaveText("Wrong password");
   await expect(password).toBeFocused();
   await expect(password).toHaveAccessibleDescription("Wrong password");
+
+  await page.keyboard.press("Escape");
+  await expect(password).toBeHidden();
+  await expect(lockButton(page)).toBeFocused();
+
+  await openAdminMenu(page, password);
+  await heading(page).click();
+  await expect(password).toBeHidden();
+  await expect(lockButton(page)).toBeFocused();
 });

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Navigate, useRouter } from "@tanstack/react-router";
 import { useAuth } from "@/auth/useAuth";
+import { PageState } from "@/components/ui/PageState";
 
 import type { ReactNode } from "react";
 
@@ -10,22 +10,13 @@ interface AdminOnlyProps {
   children: ReactNode;
 }
 
-/** Shows its children only to admin. Visitors go to the login page, and nothing shows while the login is checked. */
+/** Shows its children only to admin. Visitors get a note to log in, and nothing shows while the login is checked. */
 export function AdminOnly({ keepOpen = false, children }: AdminOnlyProps) {
   const { isAdmin, isPending } = useAuth();
   const [wasAdmin, setWasAdmin] = useState(isAdmin);
   if (isAdmin && !wasAdmin) setWasAdmin(true);
 
   if (isPending) return null;
-  if (!isAdmin && !(keepOpen && wasAdmin)) return <ToLogin />;
+  if (!isAdmin && !(keepOpen && wasAdmin)) return <PageState isWholePage role="status" title="Log in to see this page" detail="Use the lock at the top of the page." />;
   return children;
-}
-
-/** Opens the login page in place of this one, with this page as the one to return to. */
-function ToLogin() {
-  const router = useRouter();
-  // Read once, because the router's location becomes the login page before this one leaves
-  const [returnTo] = useState(() => router.state.location.href);
-
-  return <Navigate to="/login" search={{ returnTo }} replace />;
 }

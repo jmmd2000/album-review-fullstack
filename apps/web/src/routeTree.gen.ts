@@ -13,7 +13,6 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AlbumsIndexRouteImport } from './routes/albums/index'
 import { Route as ArtistsIndexRouteImport } from './routes/artists/index'
 import { Route as BookmarksIndexRouteImport } from './routes/bookmarks/index'
-import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as SearchIndexRouteImport } from './routes/search/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as StatsIndexRouteImport } from './routes/stats/index'
@@ -40,11 +39,6 @@ const ArtistsIndexRoute = ArtistsIndexRouteImport.update({
 const BookmarksIndexRoute = BookmarksIndexRouteImport.update({
   id: '/bookmarks/',
   path: '/bookmarks/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginIndexRoute = LoginIndexRouteImport.update({
-  id: '/login/',
-  path: '/login/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SearchIndexRoute = SearchIndexRouteImport.update({
@@ -88,7 +82,6 @@ export interface FileRoutesByFullPath {
   '/albums/': typeof AlbumsIndexRoute
   '/artists/': typeof ArtistsIndexRoute
   '/bookmarks/': typeof BookmarksIndexRoute
-  '/login/': typeof LoginIndexRoute
   '/search/': typeof SearchIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/stats/': typeof StatsIndexRoute
@@ -102,7 +95,6 @@ export interface FileRoutesByTo {
   '/albums': typeof AlbumsIndexRoute
   '/artists': typeof ArtistsIndexRoute
   '/bookmarks': typeof BookmarksIndexRoute
-  '/login': typeof LoginIndexRoute
   '/search': typeof SearchIndexRoute
   '/settings': typeof SettingsIndexRoute
   '/stats': typeof StatsIndexRoute
@@ -117,7 +109,6 @@ export interface FileRoutesById {
   '/albums/': typeof AlbumsIndexRoute
   '/artists/': typeof ArtistsIndexRoute
   '/bookmarks/': typeof BookmarksIndexRoute
-  '/login/': typeof LoginIndexRoute
   '/search/': typeof SearchIndexRoute
   '/settings/': typeof SettingsIndexRoute
   '/stats/': typeof StatsIndexRoute
@@ -133,7 +124,6 @@ export interface FileRouteTypes {
     | '/albums/'
     | '/artists/'
     | '/bookmarks/'
-    | '/login/'
     | '/search/'
     | '/settings/'
     | '/stats/'
@@ -147,7 +137,6 @@ export interface FileRouteTypes {
     | '/albums'
     | '/artists'
     | '/bookmarks'
-    | '/login'
     | '/search'
     | '/settings'
     | '/stats'
@@ -161,7 +150,6 @@ export interface FileRouteTypes {
     | '/albums/'
     | '/artists/'
     | '/bookmarks/'
-    | '/login/'
     | '/search/'
     | '/settings/'
     | '/stats/'
@@ -176,7 +164,6 @@ export interface RootRouteChildren {
   AlbumsIndexRoute: typeof AlbumsIndexRoute
   ArtistsIndexRoute: typeof ArtistsIndexRoute
   BookmarksIndexRoute: typeof BookmarksIndexRoute
-  LoginIndexRoute: typeof LoginIndexRoute
   SearchIndexRoute: typeof SearchIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
   StatsIndexRoute: typeof StatsIndexRoute
@@ -214,13 +201,6 @@ declare module '@tanstack/react-router' {
       path: '/bookmarks'
       fullPath: '/bookmarks/'
       preLoaderRoute: typeof BookmarksIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login/': {
-      id: '/login/'
-      path: '/login'
-      fullPath: '/login/'
-      preLoaderRoute: typeof LoginIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/search/': {
@@ -280,7 +260,6 @@ const rootRouteChildren: RootRouteChildren = {
   AlbumsIndexRoute: AlbumsIndexRoute,
   ArtistsIndexRoute: ArtistsIndexRoute,
   BookmarksIndexRoute: BookmarksIndexRoute,
-  LoginIndexRoute: LoginIndexRoute,
   SearchIndexRoute: SearchIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
   StatsIndexRoute: StatsIndexRoute,

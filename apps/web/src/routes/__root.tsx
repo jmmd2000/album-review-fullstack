@@ -8,7 +8,6 @@ import appCss from "@/styles/globals.css?url";
 import { Announcer } from "@/components/layout/Announcer";
 import { Navbar } from "@/components/layout/Navbar";
 import { NotFound } from "@/components/layout/NotFound";
-import { adminScript } from "@/lib/adminBrowser";
 import { themeScript } from "@/lib/theme";
 import styles from "./__root.module.css";
 
@@ -43,7 +42,6 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <ScriptOnce>{themeScript}</ScriptOnce>
-        <ScriptOnce>{adminScript}</ScriptOnce>
         <HeadContent />
         <script src="/glitchtip-config.js" />
         <script defer src="https://umami.vps.jamesmddoyle.com/script.js" data-website-id="347baf58-55c7-4b85-a153-25a0fcd914eb" data-domains="jamesreviewsmusic.com,www.jamesreviewsmusic.com" />
