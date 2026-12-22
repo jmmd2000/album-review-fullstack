@@ -36,6 +36,11 @@ body {
   outline-offset: 3px;
 }
 
+/* A new page's heading takes the focus so a screen reader reads it out. It isn't a control, so it shows no outline. */
+:where(main, main h1):focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

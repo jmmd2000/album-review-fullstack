@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { XIcon } from "@phosphor-icons/react";
 import styles from "./ColourSwatches.module.css";
 
@@ -13,10 +14,17 @@ interface ColourSwatchesProps {
 /** The cover colours as swatches. Clicking a swatch opens the colour picker, and up to five can be kept. */
 export function ColourSwatches({ colours, onChange }: ColourSwatchesProps) {
   const replace = (index: number, hex: string) => onChange(colours.map((colour, position) => (position === index ? { hex } : colour)));
-  const remove = (index: number) => onChange(colours.filter((_, position) => position !== index));
+  const swatchesRef = useRef<HTMLDivElement>(null);
+
+  const remove = (index: number) => {
+    // The next colour moves into this one's place and keeps the focus. The last colour has no next one, so the focus moves back one, or to the add button.
+    const isLast = index === colours.length - 1;
+    if (isLast) swatchesRef.current?.querySelectorAll<HTMLButtonElement>("button")[index === 0 ? 1 : index - 1]?.focus();
+    onChange(colours.filter((_, position) => position !== index));
+  };
 
   return (
-    <div className={styles.swatches}>
+    <div ref={swatchesRef} className={styles.swatches}>
       {colours.map((colour, index) => (
         <span key={index} className={styles.swatch} style={{ backgroundColor: colour.hex }}>
           <input type="color" value={colour.hex} aria-label={`Colour ${index + 1}, ${colour.hex}`} onChange={event => replace(index, event.currentTarget.value)} />

@@ -1,8 +1,10 @@
+import { useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { BookmarkSimpleIcon } from "@phosphor-icons/react";
 import { client, handleVoid } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { toast } from "@/lib/toast";
+import { useFocusAfterRemoval } from "@/hooks/useFocusAfterRemoval";
 import { IconButton } from "@/components/ui/IconButton";
 import styles from "./BookmarkButton.module.css";
 
@@ -20,6 +22,8 @@ interface BookmarkButtonProps {
  */
 export function BookmarkButton({ album, bookmarked }: BookmarkButtonProps) {
   const queryClient = useQueryClient();
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  useFocusAfterRemoval(buttonRef);
 
   const toggle = useMutation({
     mutationFn: (next: boolean) =>
@@ -43,8 +47,13 @@ export function BookmarkButton({ album, bookmarked }: BookmarkButtonProps) {
 
   const shownBookmarked = toggle.isPending ? toggle.variables : bookmarked;
 
+  // The button isn't disabled while it saves, because a disabled button loses the focus
+  const press = () => {
+    if (!toggle.isPending) toggle.mutate(!shownBookmarked);
+  };
+
   return (
-    <IconButton className={styles.button} aria-label={`Bookmark ${album.name}`} aria-pressed={shownBookmarked} disabled={toggle.isPending} onClick={() => toggle.mutate(!shownBookmarked)}>
+    <IconButton ref={buttonRef} className={styles.button} aria-label={`Bookmark ${album.name}`} aria-pressed={shownBookmarked} aria-disabled={toggle.isPending} onClick={press}>
       <BookmarkSimpleIcon weight={shownBookmarked ? "fill" : "bold"} aria-hidden="true" />
     </IconButton>
   );

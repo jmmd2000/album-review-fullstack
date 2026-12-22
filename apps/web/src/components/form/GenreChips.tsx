@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { genreKey, hasGenre, pickerRows, splitMatch } from "@/lib/genrePicker";
 import listbox from "@/styles/listbox.module.css";
 import styles from "./GenreChips.module.css";
 
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import type { GenreCount } from "@shared/types";
 import type { PickerRow } from "@/lib/genrePicker";
 
@@ -27,6 +27,7 @@ const rowLabel = (row: PickerRow) => (row.kind === "genre" ? row.genre.name : ro
  */
 export function GenreChips({ genres, options, suggestions, onChange }: GenreChipsProps) {
   const [query, setQuery] = useState("");
+  const groupRef = useRef<HTMLDivElement>(null);
   const rows = pickerRows(options, query, genres);
   const pickedKeys = new Set(genres.map(genreKey));
   const openSuggestions = suggestions.filter(suggestion => !pickedKeys.has(genreKey(suggestion.name)));
@@ -39,19 +40,33 @@ export function GenreChips({ genres, options, suggestions, onChange }: GenreChip
     onChange([...genres, name.trim()]);
   };
 
+  /** Moves the focus off a button that is about to leave with its list item: to the next item's button, the one before, or the whole group. */
+  const focusNeighbour = (event: MouseEvent<HTMLButtonElement>) => {
+    const item = event.currentTarget.closest("li");
+    const neighbour = item?.nextElementSibling ?? item?.previousElementSibling;
+    (neighbour?.querySelector("button") ?? groupRef.current)?.focus();
+  };
+
   // Enter would submit the review when no row is highlighted. The list still picks a highlighted row.
   const stopSubmit = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "Enter") event.preventDefault();
   };
 
   return (
-    <div className={styles.genres}>
+    <div ref={groupRef} className={styles.genres} role="group" aria-label="Genres" tabIndex={-1}>
       {genres.length > 0 && (
         <ul className={styles.chips}>
           {genres.map(genre => (
             <li key={genre} className={styles.chip}>
               {genre}
-              <button type="button" aria-label={`Remove ${genre}`} onClick={() => onChange(genres.filter(other => other !== genre))}>
+              <button
+                type="button"
+                aria-label={`Remove ${genre}`}
+                onClick={event => {
+                  focusNeighbour(event);
+                  onChange(genres.filter(other => other !== genre));
+                }}
+              >
                 <XIcon weight="bold" aria-hidden="true" />
               </button>
             </li>
@@ -62,7 +77,15 @@ export function GenreChips({ genres, options, suggestions, onChange }: GenreChip
         <ul className={styles.suggestions} aria-label="Suggested genres">
           {openSuggestions.map(suggestion => (
             <li key={suggestion.name}>
-              <button type="button" className={styles.suggestion} aria-label={suggestion.isNew ? `Add ${suggestion.name}, a new genre` : `Add ${suggestion.name}`} onClick={() => add(suggestion.name)}>
+              <button
+                type="button"
+                className={styles.suggestion}
+                aria-label={suggestion.isNew ? `Add ${suggestion.name}, a new genre` : `Add ${suggestion.name}`}
+                onClick={event => {
+                  focusNeighbour(event);
+                  add(suggestion.name);
+                }}
+              >
                 <PlusIcon weight="bold" aria-hidden="true" />
                 {suggestion.name}
                 {suggestion.isNew && <span className={styles.new}>new</span>}

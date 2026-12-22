@@ -20,7 +20,7 @@ export function RouteError({ error, reset, children }: RouteErrorProps) {
   if (error instanceof ApiError && error.status === 404) return <NotFound>{children}</NotFound>;
 
   return (
-    <PageState role="alert" title="Something went wrong" detail="This page could not be loaded. You can try again, or head back.">
+    <PageState isWholePage role="alert" title="Something went wrong" detail="This page could not be loaded. You can try again, or head back.">
       <Button type="button" variant="primary" onClick={reset}>
         Try again
       </Button>

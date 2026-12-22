@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Input } from "@/components/ui/Input";
 import styles from "./SearchForm.module.css";
 
@@ -10,19 +11,33 @@ interface SearchFormProps {
 
 /** A search box that searches on Enter, and clears the search when emptied. */
 export function SearchForm({ label, defaultValue, placeholder = "Search", onSearch }: SearchFormProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const lastSearch = useRef(defaultValue);
+
+  // Back and forward only change the URL, so the box is set to the URL's search. After a search from the box itself,
+  // the box already has the text, and may have more by the time the results arrive.
+  useEffect(() => {
+    if (!inputRef.current || lastSearch.current === defaultValue) return;
+    lastSearch.current = defaultValue;
+    inputRef.current.value = defaultValue;
+  }, [defaultValue]);
+
+  const search = (value: string) => {
+    lastSearch.current = value;
+    onSearch(value);
+  };
+
   return (
-    // Keying on defaultValue remounts the field so back/forward navigation,
-    // which only changes the URL, resets the box to the active query.
     <form
-      key={defaultValue}
       className={styles.form}
       role="search"
       onSubmit={event => {
         event.preventDefault();
-        onSearch(new FormData(event.currentTarget).get("search")?.toString() ?? "");
+        search(new FormData(event.currentTarget).get("search")?.toString() ?? "");
       }}
     >
       <Input
+        ref={inputRef}
         name="search"
         type="search"
         defaultValue={defaultValue}
@@ -31,7 +46,7 @@ export function SearchForm({ label, defaultValue, placeholder = "Search", onSear
         className={styles.input}
         onChange={event => {
           // The clear button or deleting the text empties the box
-          if (event.currentTarget.value === "" && defaultValue !== "") onSearch("");
+          if (event.currentTarget.value === "" && defaultValue !== "") search("");
         }}
       />
     </form>
