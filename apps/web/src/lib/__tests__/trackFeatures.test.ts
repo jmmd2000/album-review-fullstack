@@ -15,7 +15,26 @@ describe("extraFeatures", () => {
   });
 });
 
+describe("extraFeatures with names inside words", () => {
+  it.each([
+    ["Pretty Girl", "Ty"],
+    ["All I Need", "Ed"],
+    ["Don't Stop", "Don"],
+  ])("keeps the artist when %s only has %s as letters of a word", (title, name) => {
+    expect(extraFeatures(title, [{ name }])).toEqual([{ name }]);
+  });
+
+  it("finds names with symbols and curly apostrophes", () => {
+    expect(extraFeatures("Song (feat. Ty Dolla $ign & Guns N’ Roses) - Remix", [{ name: "Ty Dolla $ign" }, { name: "Guns N' Roses" }])).toEqual([]);
+  });
+});
+
 describe("splitFeatures", () => {
+  it("keeps a (with ...) that doesn't name a featured artist in the title", () => {
+    expect(splitFeatures("Dance (with you)", [])).toEqual({ title: "Dance (with you)", featuring: [] });
+    expect(splitFeatures("Bang (with the lights on)", [{ name: "Gunna" }])).toEqual({ title: "Bang (with the lights on)", featuring: ["Gunna"] });
+  });
+
   it("takes a bracketed credit off the end of the name", () => {
     expect(splitFeatures("2099 (feat. Troye Sivan)", [{ name: "Troye Sivan" }])).toEqual({ title: "2099", featuring: ["Troye Sivan"] });
     expect(splitFeatures("3AM (Pull Up) [feat. MØ]", [{ name: "MØ" }])).toEqual({ title: "3AM (Pull Up)", featuring: ["MØ"] });
