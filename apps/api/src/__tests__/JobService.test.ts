@@ -56,3 +56,17 @@ test("surfaces a thrown runner error as a final fatal event and reports it", asy
   expect(report).toHaveBeenCalledWith(error);
   report.mockRestore();
 });
+
+test("closing the streams ends an open stream while its job is still running", async () => {
+  let finishJob = () => {};
+  const id = JobService.create(async emit => {
+    emit("progress", progress(1));
+    await new Promise<void>(resolve => (finishJob = resolve));
+  });
+  const events = collect(jobFor(id).stream(-1));
+
+  JobService.closeStreams();
+
+  expect((await events).map(e => e.event)).toEqual(["progress"]);
+  finishJob();
+});

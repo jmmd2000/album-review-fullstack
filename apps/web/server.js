@@ -35,6 +35,9 @@ if (!parsedEnvironment.success) {
   process.exit(1);
 }
 
+// Docker kills the process 10 seconds after the stop signal
+const STOP_LIMIT_MS = 8000;
+
 const port = parsedEnvironment.data.PORT;
 
 const app = new Hono();
@@ -85,6 +88,20 @@ app.all("*", async context => {
   return response;
 });
 
-serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, info => {
+const server = serve({ fetch: app.fetch, port, hostname: "0.0.0.0" }, info => {
   console.log(`web listening on ${info.address}:${info.port}`);
+});
+
+// Lets the running requests finish
+process.once("SIGTERM", () => {
+  console.log("Stop signal received");
+  setTimeout(() => {
+    console.warn("Stopped with requests still running");
+    process.exit(1);
+  }, STOP_LIMIT_MS);
+
+  server.close(() => {
+    console.log("Stopped");
+    process.exit(0);
+  });
 });
