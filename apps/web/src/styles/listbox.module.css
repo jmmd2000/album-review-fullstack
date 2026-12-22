@@ -20,6 +20,10 @@
   border-radius: var(--radius-control);
   cursor: pointer;
 
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
   &[data-highlighted] {
     background: var(--colour-panel-strong);
   }

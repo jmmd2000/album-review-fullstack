@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { XIcon } from "@phosphor-icons/react";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./ColourSwatches.module.css";
 
 import type { ExtractedColor } from "@shared/types";
@@ -34,7 +35,7 @@ export function ColourSwatches({ colours, onChange }: ColourSwatchesProps) {
         </span>
       ))}
       {colours.length < MAXIMUM_COLOURS && (
-        <button type="button" className={styles.add} aria-label="Add a colour" onClick={() => onChange([...colours, { hex: "#808080" }])}>
+        <button type="button" className={`${styles.add} ${tap.tapArea}`} aria-label="Add a colour" onClick={() => onChange([...colours, { hex: "#808080" }])}>
           +
         </button>
       )}

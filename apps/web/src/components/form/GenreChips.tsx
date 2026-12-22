@@ -3,6 +3,7 @@ import { Combobox } from "@base-ui/react/combobox";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import { genreKey, hasGenre, pickerRows, splitMatch } from "@/lib/genrePicker";
 import listbox from "@/styles/listbox.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./GenreChips.module.css";
 
 import type { KeyboardEvent, MouseEvent } from "react";
@@ -79,7 +80,7 @@ export function GenreChips({ genres, options, suggestions, onChange }: GenreChip
             <li key={suggestion.name}>
               <button
                 type="button"
-                className={styles.suggestion}
+                className={`${styles.suggestion} ${tap.tapArea}`}
                 aria-label={suggestion.isNew ? `Add ${suggestion.name}, a new genre` : `Add ${suggestion.name}`}
                 onClick={event => {
                   focusNeighbour(event);

@@ -2,12 +2,24 @@
   color: var(--colour-album-mention);
   text-decoration: none;
 
+  /* Padding on an inline link makes it taller to tap and leaves the lines of text where they are */
+  @media (pointer: coarse) {
+    margin-inline: -10px;
+    padding: 12px 10px;
+  }
+
   &:hover,
   &:focus-visible {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;
   }
+}
+
+/* Two links on neighbouring lines share the space between them, so each one's own text stays on top */
+.text {
+  position: relative;
+  z-index: 1;
 }
 
 .positioner {

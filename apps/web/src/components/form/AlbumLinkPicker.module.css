@@ -41,6 +41,10 @@
   background: var(--colour-panel-strong);
   color: var(--colour-foreground);
 
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+
   &:focus-visible {
     outline: none;
     box-shadow: 0 0 0 var(--border-thick) var(--colour-text-faint);

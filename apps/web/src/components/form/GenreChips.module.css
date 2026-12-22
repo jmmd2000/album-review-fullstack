@@ -1,6 +1,10 @@
 .genres {
   display: grid;
   gap: 10px;
+
+  @media (pointer: coarse) {
+    gap: 14px;
+  }
 }
 
 .chips {
@@ -8,6 +12,10 @@
   flex-wrap: wrap;
   gap: 6px;
   list-style: none;
+
+  @media (pointer: coarse) {
+    row-gap: 12px;
+  }
 }
 
 .chip {
@@ -31,6 +39,21 @@
     &:hover {
       background: var(--colour-panel-strong);
       color: var(--colour-foreground);
+    }
+
+    /* The 44px tap area runs over the genre's name, and stops halfway to the next genre */
+    @media (pointer: coarse) {
+      position: relative;
+
+      &::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: -9px;
+        width: 44px;
+        height: 44px;
+        translate: 0 -50%;
+      }
     }
   }
 
@@ -59,6 +82,7 @@
 .row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 10px;
 
   & b {
@@ -71,6 +95,10 @@
   flex-wrap: wrap;
   gap: 6px;
   list-style: none;
+
+  @media (pointer: coarse) {
+    row-gap: 14px;
+  }
 }
 
 .suggestion {

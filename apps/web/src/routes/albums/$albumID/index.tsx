@@ -25,6 +25,7 @@ import { RouteError } from "@/components/ui/RouteError";
 import { NotFound } from "@/components/layout/NotFound";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import coverColours from "@/styles/coverColours.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./index.module.css";
 
 async function fetchAlbumReview(albumSpotifyID: string) {
@@ -108,15 +109,15 @@ function RouteComponent() {
       <CoverHighlight colours={album.colors ?? []} />
       <CoverToolbar colours={album.colors ?? []} />
       <div className={styles.links}>
-        <Link to="/albums" search={listPlace?.search} state={{ scrollKey: listPlace?.scrollKey }} className={styles.link}>
+        <Link to="/albums" search={listPlace?.search} state={{ scrollKey: listPlace?.scrollKey }} className={`${styles.link} ${tap.tapArea}`}>
           <ArrowLeftIcon weight="bold" aria-hidden="true" /> Albums
         </Link>
         {isAdmin && (
           <div className={styles.adminLinks}>
-            <Link to="/albums/$albumID/edit" params={{ albumID: album.spotifyID }} className={styles.link}>
+            <Link to="/albums/$albumID/edit" params={{ albumID: album.spotifyID }} className={`${styles.link} ${tap.tapArea}`}>
               Edit
             </Link>
-            <DeleteReviewDialog albumID={album.spotifyID} albumName={album.name} triggerClassName={styles.link} />
+            <DeleteReviewDialog albumID={album.spotifyID} albumName={album.name} triggerClassName={`${styles.link} ${tap.tapArea}`} />
           </div>
         )}
       </div>
@@ -148,7 +149,7 @@ function RouteComponent() {
         title={`More from ${album.artistName}`}
         albums={related.moreByArtist}
         link={
-          <Link to="/artists/$artistID" params={{ artistID: album.artistSpotifyID }} className={styles.link}>
+          <Link to="/artists/$artistID" params={{ artistID: album.artistSpotifyID }} className={`${styles.link} ${tap.tapArea}`}>
             Artist page
           </Link>
         }

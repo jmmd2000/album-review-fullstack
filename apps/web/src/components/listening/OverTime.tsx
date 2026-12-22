@@ -5,6 +5,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { bucketLabel, describeAmount, roundedTop, type ListeningKind, type RankBy } from "@/lib/listening";
 import { useArrowKeys } from "@/hooks/useArrowKeys";
 import switchStyles from "@/components/stats/ViewSwitch.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./OverTime.module.css";
 
 import type { ListeningSelection } from "@/components/listening/ListeningView";
@@ -48,10 +49,10 @@ export function OverTime({ selection, entry, follow, onFollowChange }: OverTimeP
           <h2 className={styles.title}>{focus ? `${focus.name} over time` : "Over time"}</h2>
           {entry && (
             <div className={switchStyles.switch} role="group" aria-label="Charts show">
-              <button type="button" className={switchStyles.option} aria-pressed={follow} onClick={() => onFollowChange(true)}>
+              <button type="button" className={`${switchStyles.option} ${tap.tapArea}`} aria-pressed={follow} onClick={() => onFollowChange(true)}>
                 {ENTRY_LABELS[entry.kind]}
               </button>
-              <button type="button" className={switchStyles.option} aria-pressed={!follow} onClick={() => onFollowChange(false)}>
+              <button type="button" className={`${switchStyles.option} ${tap.tapArea}`} aria-pressed={!follow} onClick={() => onFollowChange(false)}>
                 All listening
               </button>
             </div>

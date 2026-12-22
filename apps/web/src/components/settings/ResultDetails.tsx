@@ -1,3 +1,4 @@
+import tap from "@/styles/tapArea.module.css";
 import styles from "./ResultDetails.module.css";
 
 import type { ReactNode } from "react";
@@ -11,7 +12,7 @@ interface ResultDetailsProps {
 export function ResultDetails({ label, children }: ResultDetailsProps) {
   return (
     <details className={styles.details}>
-      <summary className={styles.summary}>{label}</summary>
+      <summary className={`${styles.summary} ${tap.tapArea}`}>{label}</summary>
       {children}
     </details>
   );

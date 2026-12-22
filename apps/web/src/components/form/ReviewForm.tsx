@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { RollingText } from "@/components/ui/RollingText";
 import coverColours from "@/styles/coverColours.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./ReviewForm.module.css";
 
 import type { FormEvent, ReactNode } from "react";
@@ -102,7 +103,7 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
         </div>
 
         <div ref={headRef} className={styles.head}>
-          <button type="button" className={styles.back} onClick={onCancel}>
+          <button type="button" className={`${styles.back} ${tap.tapArea}`} onClick={onCancel}>
             <ArrowLeftIcon weight="bold" aria-hidden="true" /> Cancel
           </button>
           <h1 className={styles.title}>{albumName}</h1>

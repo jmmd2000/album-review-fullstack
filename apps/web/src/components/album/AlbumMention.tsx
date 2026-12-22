@@ -16,7 +16,7 @@ export function AlbumMention({ album, children }: AlbumMentionProps) {
   return (
     <PreviewCard.Root>
       <PreviewCard.Trigger delay={250} closeDelay={100} render={<Link to="/albums/$albumID" params={{ albumID: album.spotifyID }} className={styles.mention} />}>
-        {children}
+        <span className={styles.text}>{children}</span>
       </PreviewCard.Trigger>
       <PreviewCard.Portal>
         <PreviewCard.Positioner className={styles.positioner} sideOffset={8}>

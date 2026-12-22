@@ -2,6 +2,11 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+
+  @media (pointer: coarse) {
+    row-gap: 56px;
+    padding-bottom: 48px;
+  }
 }
 
 .swatch,
@@ -21,6 +26,12 @@
   height: 100%;
   opacity: 0;
   cursor: pointer;
+
+  @media (pointer: coarse) {
+    inset: -5px;
+    width: 44px;
+    height: 44px;
+  }
 }
 
 .remove {
@@ -36,6 +47,20 @@
   color: var(--colour-foreground);
   cursor: pointer;
   opacity: 0;
+
+  /* A 44px tap area on the corner would cover most of the swatch, so on a touch screen the button sits under it */
+  @media (pointer: coarse) {
+    top: calc(100% + 18px);
+    right: 8px;
+    opacity: 1;
+
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -13px;
+    }
+  }
+
   transition: opacity var(--duration-quick) var(--ease-out);
 
   & svg {
@@ -46,10 +71,6 @@
   .swatch:hover &,
   .swatch:focus-within &,
   &:focus-visible {
-    opacity: 1;
-  }
-
-  @media (pointer: coarse) {
     opacity: 1;
   }
 }

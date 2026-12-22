@@ -32,6 +32,16 @@
     cursor: pointer;
   }
 
+  /* The clear button takes taps 15px past its X on every side */
+  @media (pointer: coarse) {
+    &::-webkit-search-cancel-button {
+      width: 44px;
+      height: 44px;
+      margin: -15px;
+      mask-size: 14px;
+    }
+  }
+
   &::-webkit-search-cancel-button:hover {
     background: var(--colour-foreground);
   }

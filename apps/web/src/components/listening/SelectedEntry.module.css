@@ -45,11 +45,21 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   line-clamp: 3;
+
+  /* The box cuts off what's outside it, so it grows with its link */
+  @media (pointer: coarse) {
+    margin-block: -4px;
+    padding-block: 4px;
+  }
 }
 
 .nameLink {
   color: inherit;
   text-decoration: none;
+
+  @media (pointer: coarse) {
+    padding-block: 4px;
+  }
 
   &:hover {
     text-decoration: underline;

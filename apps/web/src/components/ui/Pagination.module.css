@@ -15,6 +15,12 @@
   display: flex;
   flex-wrap: wrap;
   gap: 18px;
+
+  /* Each number is 44px wide on a touch screen, which spaces them out by itself */
+  @media (pointer: coarse) {
+    align-items: center;
+    gap: 0;
+  }
 }
 
 .number {
@@ -45,5 +51,12 @@
     display: inline-flex;
     align-items: center;
     min-height: 44px;
+  }
+}
+
+.number {
+  @media (pointer: coarse) {
+    justify-content: center;
+    min-width: 44px;
   }
 }
