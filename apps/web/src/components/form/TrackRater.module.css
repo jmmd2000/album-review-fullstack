@@ -1,14 +1,30 @@
 .list {
+  container-type: inline-size;
   list-style: none;
 }
 
+/* A track takes one line, or two when the list is too narrow for it: the name and its picks, then the steps across the full width */
 .row {
   display: grid;
-  grid-template-columns: 1.6rem minmax(0, 1fr) auto;
-  gap: 8px 14px;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto auto;
+  gap: 6px 14px;
   align-items: center;
-  padding-block: 12px;
-  border-bottom: var(--border-thin) solid var(--colour-divider);
+  min-height: 56px;
+  padding-block: 8px;
+
+  &:not(:first-child) {
+    border-top: var(--border-thin) solid var(--colour-divider);
+  }
+
+  @container (width < 720px) {
+    column-gap: 10px;
+  }
+
+  @container (width < 640px) {
+    grid-template-columns: 24px minmax(0, 1fr) auto auto;
+    gap: 6px 8px;
+    padding-block: 10px 14px;
+  }
 }
 
 .position {
@@ -17,44 +33,62 @@
   font-variant-numeric: tabular-nums;
 }
 
-.name {
+.track {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   min-width: 0;
-  font-weight: var(--font-weight-medium);
+
+  @container (width < 640px) {
+    display: block;
+  }
 }
 
-.soft {
+.name {
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  /* There is no pointer to show the title with on a phone, so the name wraps */
+  @container (width < 640px) {
+    margin-right: 8px;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.guests {
   color: var(--colour-text-muted);
   font-weight: var(--font-weight-body);
 }
 
 .duration {
-  margin-left: 8px;
+  flex: none;
   color: var(--colour-text-muted);
   font-size: 0.9rem;
-  font-weight: var(--font-weight-body);
   font-variant-numeric: tabular-nums;
 }
 
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 2 / -1;
-  align-items: center;
-  gap: 8px 18px;
-}
-
 .steps {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(10, 36px);
   gap: 2px;
+
+  @container (width < 640px) {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(10, minmax(0, 1fr));
+  }
 }
 
 .step {
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 3px;
+  height: 36px;
+  border-radius: var(--radius-tag);
   background: var(--colour-panel);
   color: var(--colour-text-muted);
-  font-size: 0.85rem;
+  font-size: 0.92rem;
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   transition:
@@ -73,9 +107,13 @@
     box-shadow: inset 0 0 0 2px var(--colour-foreground);
   }
 
-  @media (width < 560px) {
-    width: 1.65rem;
-    height: 1.65rem;
+  @container (width < 640px) {
+    height: 44px;
+    font-size: 1rem;
+  }
+
+  @media (pointer: coarse) {
+    height: 44px;
   }
 }
 
@@ -86,8 +124,9 @@
 }
 
 .pick {
+  min-height: 36px;
   color: var(--colour-text-muted);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
   cursor: pointer;
 
   &:hover {
@@ -102,6 +141,11 @@
   &[data-pick="worst"][aria-pressed="true"] {
     color: var(--colour-worst);
     font-weight: var(--font-weight-label);
+  }
+
+  @container (width < 640px) {
+    min-width: 44px;
+    min-height: 44px;
   }
 
   @media (pointer: coarse) {
