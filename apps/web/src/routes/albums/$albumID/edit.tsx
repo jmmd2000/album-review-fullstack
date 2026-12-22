@@ -47,7 +47,7 @@ export const Route = createFileRoute("/albums/$albumID/edit")({
 
 function RouteComponent() {
   return (
-    <AdminOnly>
+    <AdminOnly keepOpen>
       <EditReview />
     </AdminOnly>
   );

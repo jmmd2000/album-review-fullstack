@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react";
 import { calculateAlbumScore } from "@shared/helpers/calculateAlbumScore";
 import { scoreTier } from "@shared/helpers/ratingTiers";
+import { useAuth } from "@/auth/useAuth";
 import { useCountUp } from "@/hooks/useCountUp";
 import { useGenreSuggestions } from "@/hooks/useGenreSuggestions";
 import { coverColourStyle } from "@/lib/coverColours";
@@ -16,6 +17,7 @@ import { AlbumArtistsField } from "@/components/form/AlbumArtistsField";
 import { BonusSlider } from "@/components/form/BonusSlider";
 import { ColourSwatches } from "@/components/form/ColourSwatches";
 import { GenreChips } from "@/components/form/GenreChips";
+import { LoginNotice } from "@/components/form/LoginNotice";
 import { ReviewTextInput } from "@/components/form/ReviewTextInput";
 import { TrackRater } from "@/components/form/TrackRater";
 import { Button } from "@/components/ui/Button";
@@ -55,8 +57,10 @@ interface ReviewFormProps {
  * The review form for a new or an existing review: the cover and the live score in a sticky column,
  * then the track ratings, the review text, the cover colours, the genres and the artist options.
  * The page glows in the cover colours as they change. Nothing in the form can change while it saves.
+ * When the login ends, a notice over the form asks to log in again.
  */
 export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists, initialValues, genreOptions, onSave, onCancel, onChange, notice, status }: ReviewFormProps) {
+  const { isAdmin, checkLogin } = useAuth();
   const [values, setValues] = useState(initialValues);
   const genreSuggestions = useGenreSuggestions(albumID);
   const [saving, setSaving] = useState(false);
@@ -76,8 +80,9 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
     setSaving(true);
     try {
       await toast.promise(onSave(values), { loading: "Saving the review…", success: "Review saved", error: "The review couldn't be saved. Try again." });
-    } catch {
+    } catch (error) {
       setSaving(false);
+      checkLogin(error);
     }
   };
 
@@ -89,6 +94,7 @@ export function ReviewForm({ albumID, albumName, artistName, cover, albumArtists
       <AlbumBackdrop until={headRef} />
       <CoverHighlight colours={values.colours} />
       <CoverToolbar colours={values.colours} />
+      {!isAdmin && <LoginNotice />}
       <form className={styles.split} onSubmit={event => void handleSubmit(event)}>
         <div className={styles.aside}>
           {cover && <img className={styles.cover} src={cover.url} alt={`${albumName} cover`} width={cover.width} height={cover.height} {...morphProps("album", albumID)} />}
