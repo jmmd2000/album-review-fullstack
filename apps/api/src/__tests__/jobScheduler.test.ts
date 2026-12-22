@@ -119,6 +119,18 @@ describe("runDueJobs", () => {
     expect(JobScheduler.isRunning("photos")).toBe(false);
   });
 
+  test("a due check that fails is reported and doesn't stop the next job", async () => {
+    const error = new Error("the database can't be reached");
+    vi.spyOn(SettingsService, "getLastRun").mockResolvedValue(null);
+    vi.spyOn(SettingsService, "getIntervalDays").mockRejectedValueOnce(error).mockResolvedValue(7);
+    const report = vi.spyOn(errorReporting, "reportError").mockImplementation(() => {});
+
+    await JobScheduler.runDueJobs(threeAM, [fakeJob("photos"), fakeJob("headers")]);
+
+    expect(calls).toEqual(["headers"]);
+    expect(report).toHaveBeenCalledWith(error, { job: "photos" });
+  });
+
   test("does nothing when the interval is 0", async () => {
     vi.spyOn(SettingsService, "getLastRun").mockResolvedValue(null);
     vi.spyOn(SettingsService, "getIntervalDays").mockResolvedValue(0);

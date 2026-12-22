@@ -22,6 +22,7 @@ class Job {
   private readonly events: JobEvent[] = [];
   private done = false;
   private nextID = 0;
+  private streamsClosed = false;
   private waiters: (() => void)[] = [];
 
   /** Adds an event and wakes the streams that wait for one. */
@@ -37,6 +38,12 @@ class Job {
     this.wake();
   }
 
+  /** Ends the job's open streams. The job itself carries on. */
+  closeStreams(): void {
+    this.streamsClosed = true;
+    this.wake();
+  }
+
   private wake(): void {
     const waiters = this.waiters;
     this.waiters = [];
@@ -45,7 +52,7 @@ class Job {
 
   /**
    * Yields every event after `afterID` (use -1 for the whole buffer), the live
-   * events as they arrive, and returns once the job is done. Event IDs equal
+   * events as they arrive, and returns once the job is done or its streams are closed. Event IDs equal
    * their buffer index, so resuming is a plain offset.
    * @param afterID The last event ID the caller already has, or -1 for none.
    */
@@ -53,7 +60,7 @@ class Job {
     let cursor = Math.max(0, afterID + 1);
     while (true) {
       while (cursor < this.events.length) yield this.events[cursor++];
-      if (this.done) return;
+      if (this.done || this.streamsClosed) return;
       await new Promise<void>(resolve => this.waiters.push(resolve));
     }
   }
@@ -100,5 +107,10 @@ export const JobService = {
   /** Gets a job by id. Gives undefined if the job never existed or was removed. */
   get(id: string): Job | undefined {
     return jobs.get(id);
+  },
+
+  /** Ends every open stream, so none holds the server open while it stops. */
+  closeStreams(): void {
+    for (const job of jobs.values()) job.closeStreams();
   },
 };

@@ -119,11 +119,17 @@ export const JobScheduler = {
 
   /**
    * Runs each job that is due on its own interval, one after the other, in list order. Does nothing outside the scheduled hour.
+   * It never throws. A job whose check fails is reported and skipped until the next check.
    */
   async runDueJobs(now: Date, jobs: ScheduledJob[] = scheduledJobs): Promise<void> {
     if (now.getUTCHours() !== RUN_HOUR_UTC) return;
     for (const job of jobs) {
-      await runIfDue(job, now);
+      try {
+        await runIfDue(job, now);
+      } catch (error) {
+        logger.error({ job: job.name, err: error }, "Checking whether a scheduled job is due failed");
+        reportError(error, { job: job.name });
+      }
     }
   },
 };
