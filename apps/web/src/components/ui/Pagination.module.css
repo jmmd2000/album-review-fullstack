@@ -16,10 +16,11 @@
   flex-wrap: wrap;
   gap: 18px;
 
-  /* Each number is 44px wide on a touch screen, which spaces them out by itself */
+  /* Each number is 44px wide on a touch screen, which spaces them out by itself. The margin lines up the first and last with the page's edges. */
   @media (pointer: coarse) {
     align-items: center;
     gap: 0;
+    margin-inline: -16px;
   }
 }
 
