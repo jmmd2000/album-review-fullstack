@@ -12,23 +12,22 @@ import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { describeResults } from "@/lib/describeResults";
 import { useAuth } from "@/auth/useAuth";
 import { describeSortedAmount } from "@/lib/listening";
-import { isListeningSort, isRefusedListeningSort, withoutSort } from "@/lib/listeningSort";
+import { isListeningSort, isRefusedListeningSort, LISTENING_SORTS, withoutSort } from "@/lib/listeningSort";
 import { AlbumCard } from "@/components/album/AlbumCard";
 import { CardGrid } from "@/components/ui/CardGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
 import { PastLastPage } from "@/components/ui/PastLastPage";
-import { SortTabs } from "@/components/ui/SortTabs";
+import { SortSelect } from "@/components/ui/SortSelect";
 import { GenreSelect } from "@/components/ui/GenreSelect";
 import { SearchForm } from "@/components/ui/SearchForm";
 import { RouteError } from "@/components/ui/RouteError";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { SeparatorTile } from "@/components/ui/SeparatorTile";
 
 import type { DisplayAlbum, GetPaginatedAlbumsOptions } from "@shared/types";
 import type { Separator } from "@/lib/separators";
-import type { SortOption } from "@/components/ui/SortTabs";
+import type { SortOption } from "@/components/ui/SortSelect";
 
 // Values left at these stay out of the URL
 const defaultSearch = { page: 1, search: "", orderBy: "createdAt", order: "desc", genres: "", groups: "on" } as const;
@@ -48,16 +47,11 @@ const albumsSearchSchema = z.object({
   groups: z.enum(["on", "off"]).default(defaultSearch.groups).catch(defaultSearch.groups),
 });
 
-const LISTENING_SORTS: SortOption[] = [
-  { label: "Most played", value: "plays", direction: "desc" },
-  { label: "Most minutes", value: "minutes", direction: "desc" },
-];
-
-const sortOptions: SortOption[] = [
-  { label: "Newest", value: "createdAt", direction: "desc" },
-  { label: "Score", value: "finalScore", direction: "desc" },
-  { label: "Released", value: "releaseYear", direction: "desc" },
-  { label: "Name", value: "name", direction: "asc" },
+const sortOptions: SortOption<z.infer<typeof albumsSearchSchema>["orderBy"]>[] = [
+  { label: "Newest", reversedLabel: "Oldest", value: "createdAt", direction: "desc" },
+  { label: "Score", reversedLabel: "Lowest score", value: "finalScore", direction: "desc" },
+  { label: "Released", reversedLabel: "Earliest", value: "releaseYear", direction: "desc" },
+  { label: "Name", reversedLabel: "Name, Z to A", value: "name", direction: "asc" },
 ];
 
 async function fetchPaginatedAlbums(options: GetPaginatedAlbumsOptions) {
@@ -156,28 +150,30 @@ function AlbumsList() {
   useAnnouncement(describeResults({ count: data.totalCount, noun: "album", search: options.search, genres: genreNames }));
 
   const { orderBy, order } = options;
+  // A list sorted by plays or minutes only loads for the admin, so it can offer them before the login status arrives
+  const showListeningSorts = isAdmin || isListeningSort(orderBy);
   const showTiles = isGroupedSort(orderBy) && options.groups === "on";
 
   return (
     <>
-      <PageHeader title="Albums" count={data.totalCount}>
-        <SearchForm label="Search albums" defaultValue={options.search} onSearch={search} />
-        <SortTabs
-          options={isAdmin ? [...sortOptions, ...LISTENING_SORTS] : sortOptions}
+      <PageHeader title="Albums" count={data.totalCount} stackControls>
+        <SortSelect
+          options={showListeningSorts ? [...sortOptions, ...LISTENING_SORTS] : sortOptions}
           value={orderBy}
           direction={order}
           onSortChange={(value, direction) => {
             void navigate({
               search: prev => ({
                 ...prev,
-                orderBy: value as typeof orderBy,
+                orderBy: value,
                 order: direction,
                 page: undefined,
               }),
             });
           }}
+          groups={isGroupedSort(orderBy) ? showTiles : undefined}
+          onGroupsChange={shown => void navigate({ search: prev => ({ ...prev, groups: shown ? "on" : "off" }) })}
         />
-        {isGroupedSort(orderBy) && <Checkbox label="Groups" checked={showTiles} onChange={checked => void navigate({ search: prev => ({ ...prev, groups: checked ? "on" : "off" }) })} />}
         <GenreSelect
           genres={data.genres}
           selected={deps.genres}
@@ -191,6 +187,7 @@ function AlbumsList() {
             });
           }}
         />
+        <SearchForm label="Search albums" defaultValue={options.search} onSearch={search} />
       </PageHeader>
       {data.albums.length === 0 && data.totalCount > 0 ? (
         <PastLastPage page={options.page} totalCount={data.totalCount} />

@@ -6,7 +6,7 @@ interface SearchFormProps {
   label: string;
   defaultValue: string;
   placeholder?: string;
-  /** Gives a long placeholder more room, and fills the page on a phone */
+  /** Gives a long placeholder more room */
   wide?: boolean;
   onSearch: (value: string) => void;
 }
@@ -31,7 +31,7 @@ export function SearchForm({ label, defaultValue, placeholder = "Search", wide =
 
   return (
     <form
-      className={wide ? `${styles.form} ${styles.wide}` : styles.form}
+      className={wide ? styles.wide : styles.short}
       role="search"
       onSubmit={event => {
         event.preventDefault();

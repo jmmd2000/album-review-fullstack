@@ -1,5 +1,12 @@
 import { ApiError } from "@/lib/client";
 import type { RankBy } from "@/lib/listening";
+import type { SortOption } from "@/components/ui/SortSelect";
+
+/** The list sorts that only the admin can use. */
+export const LISTENING_SORTS: SortOption<RankBy>[] = [
+  { label: "Plays", reversedLabel: "Fewest plays", value: "plays", direction: "desc" },
+  { label: "Minutes", reversedLabel: "Fewest minutes", value: "minutes", direction: "desc" },
+];
 
 /** True for a list sort that only the admin can use. */
 export function isListeningSort(orderBy: string | undefined): orderBy is RankBy {

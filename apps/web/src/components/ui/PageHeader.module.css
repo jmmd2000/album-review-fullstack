@@ -36,5 +36,24 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 12px 24px;
+  gap: 8px;
+}
+
+.stacked {
+  @media (width < 900px) {
+    flex: 1 0 100%;
+
+    /* The first button's padding is pulled back out, so its label starts on the page edge */
+    & > button:first-of-type {
+      margin-left: -12px;
+    }
+  }
+
+  @media (width < 560px) {
+    gap: 4px;
+
+    & > button:first-of-type {
+      margin-left: -8px;
+    }
+  }
 }
