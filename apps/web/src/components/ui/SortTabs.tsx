@@ -1,4 +1,5 @@
 import { ArrowDownIcon, ArrowUpIcon } from "@phosphor-icons/react";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./SortTabs.module.css";
 
 type Direction = "asc" | "desc";
@@ -26,7 +27,7 @@ export function SortTabs({ options, value, direction, onSortChange }: SortTabsPr
         const selected = option.value === value;
 
         return (
-          <button key={option.value} type="button" className={styles.tab} aria-pressed={selected} onClick={() => onSortChange(option.value, selected ? flipped : option.direction)}>
+          <button key={option.value} type="button" className={`${styles.tab} ${tap.tapArea}`} aria-pressed={selected} onClick={() => onSortChange(option.value, selected ? flipped : option.direction)}>
             {option.label}
             {selected && (
               <>

@@ -32,6 +32,17 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+
+  /* The margins take back most of the height the taller links add */
+  @media (pointer: coarse) {
+    margin-block: calc(var(--space-3) - 5px) -5px;
+
+    & a {
+      display: inline-block;
+      min-width: 44px;
+      padding-block: 8.5px;
+    }
+  }
 }
 
 .score {
@@ -78,5 +89,10 @@
     &:hover {
       background: color-mix(in oklab, var(--cover-accent) 40%, var(--colour-panel));
     }
+  }
+
+  /* The rows are far enough apart for each genre's 44px tap area */
+  @media (pointer: coarse) {
+    row-gap: 12px;
   }
 }

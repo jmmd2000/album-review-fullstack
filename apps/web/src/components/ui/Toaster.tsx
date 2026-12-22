@@ -1,6 +1,7 @@
 import { Toast } from "@base-ui/react/toast";
 import { CheckCircleIcon, CircleNotchIcon, InfoIcon, WarningCircleIcon, XIcon } from "@phosphor-icons/react";
 import { toastManager } from "@/lib/toast";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./Toaster.module.css";
 
 export function Toaster() {
@@ -23,7 +24,7 @@ function ToastList() {
       <Toast.Content className={styles.content}>
         <ToastIcon type={toast.type} />
         <Toast.Title className={styles.title} />
-        <Toast.Close className={styles.close} aria-label="Close">
+        <Toast.Close className={`${styles.close} ${tap.tapArea}`} aria-label="Close">
           <XIcon weight="bold" aria-hidden="true" />
         </Toast.Close>
       </Toast.Content>

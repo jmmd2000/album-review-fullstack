@@ -31,4 +31,12 @@
   & a:hover {
     color: var(--colour-foreground);
   }
+
+  @media (pointer: coarse) {
+    & a {
+      display: inline-block;
+      margin-block: -10px;
+      padding-block: 10px;
+    }
+  }
 }

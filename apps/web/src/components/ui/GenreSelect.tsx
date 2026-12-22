@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { Combobox } from "@base-ui/react/combobox";
 import { CaretDownIcon, CheckIcon } from "@phosphor-icons/react";
 import listbox from "@/styles/listbox.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./GenreSelect.module.css";
 
 import type { GenreCount } from "@shared/types";
@@ -58,7 +59,7 @@ export function GenreSelect({ genres, selected, onChange, variant = "text" }: Ge
             </Combobox.List>
             <div className={styles.footer}>
               <span>{selected.length > 0 ? `${selected.length} picked` : "Any genre"}</span>
-              <button type="button" className={styles.clear} disabled={selected.length === 0} onClick={() => onChange([])}>
+              <button type="button" className={`${styles.clear} ${tap.tapArea}`} disabled={selected.length === 0} onClick={() => onChange([])}>
                 Clear
               </button>
             </div>

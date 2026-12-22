@@ -12,7 +12,13 @@
   flex-wrap: wrap;
   gap: 4px;
 
+  /* The buttons are 36px tall, so each row's tap areas meet the next row's */
+  @media (pointer: coarse) {
+    row-gap: 8px;
+  }
+
   & button {
+    position: relative;
     padding: 6px 12px;
     border-radius: var(--radius-tag);
     background: var(--colour-panel);
@@ -20,6 +26,14 @@
 
     &:hover {
       background: var(--colour-panel-strong);
+    }
+
+    @media (pointer: coarse) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: -4px 0;
+      }
     }
   }
 }

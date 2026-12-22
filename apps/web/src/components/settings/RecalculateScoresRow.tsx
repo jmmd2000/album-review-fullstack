@@ -7,6 +7,7 @@ import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { Button } from "@/components/ui/Button";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { ResultDetails } from "@/components/settings/ResultDetails";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./RecalculateScoresRow.module.css";
 
 import type { InferResponseType } from "hono/client";
@@ -75,7 +76,7 @@ export function RecalculateScoresRow({ lastRun }: { lastRun: string | null }) {
               <ul className={styles.artists}>
                 {result.changedArtists.map(artist => (
                   <li key={artist.spotifyID} className={styles.artist}>
-                    <Link to="/artists/$artistID" params={{ artistID: artist.spotifyID }} className={styles.artistLink}>
+                    <Link to="/artists/$artistID" params={{ artistID: artist.spotifyID }} className={`${styles.artistLink} ${tap.tapArea}`}>
                       {artist.name}
                     </Link>
                     <ul className={styles.changes}>

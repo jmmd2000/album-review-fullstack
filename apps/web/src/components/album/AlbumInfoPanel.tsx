@@ -4,6 +4,7 @@ import { reviewedDate, shortRuntime, ukReleaseDate } from "@/lib/albumFacts";
 import { morphProps } from "@/lib/coverMorph";
 import { describeMinutes, describePlays } from "@/lib/listening";
 import { ScoreDisplay } from "@/components/ui/ScoreDisplay";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./AlbumInfoPanel.module.css";
 
 import type { Genre, Jsonified, ReviewedAlbum, ReviewedArtist } from "@shared/types";
@@ -68,7 +69,7 @@ export function AlbumInfoPanel({ album, artists, genres, listening }: AlbumInfoP
         <ul className={styles.genres}>
           {genres.map(genre => (
             <li key={genre.slug}>
-              <Link to="/albums" search={{ genres: genre.slug }}>
+              <Link to="/albums" search={{ genres: genre.slug }} className={tap.tapArea}>
                 {genre.name}
               </Link>
             </li>

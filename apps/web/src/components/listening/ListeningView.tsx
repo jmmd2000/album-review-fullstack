@@ -13,6 +13,7 @@ import { SelectedEntry } from "@/components/listening/SelectedEntry";
 import { OverTime } from "@/components/listening/OverTime";
 import { RankBySwitch } from "@/components/listening/RankBySwitch";
 import dialog from "@/styles/dialog.module.css";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./ListeningView.module.css";
 
 const FIRST_ROWS = 20;
@@ -132,7 +133,7 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
       <div className={styles.controls}>
         <div className={styles.kinds} role="group" aria-label="Show">
           {(Object.keys(KIND_LABELS) as ListeningKind[]).map(option => (
-            <button key={option} type="button" className={styles.kind} aria-pressed={option === kind} onClick={() => choose({ kind: option })}>
+            <button key={option} type="button" className={`${styles.kind} ${tap.tapArea}`} aria-pressed={option === kind} onClick={() => choose({ kind: option })}>
               {KIND_LABELS[option]}
             </button>
           ))}

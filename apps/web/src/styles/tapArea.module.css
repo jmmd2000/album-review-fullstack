@@ -1,0 +1,19 @@
+/*
+ * A 44px tap area on touch screens for a control that is drawn smaller. The control looks the same.
+ * A control next to another one needs a gap, or a smaller area of its own, so the two areas don't overlap.
+ */
+.tapArea {
+  position: relative;
+
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 44px);
+      height: max(100%, 44px);
+      translate: -50% -50%;
+    }
+  }
+}

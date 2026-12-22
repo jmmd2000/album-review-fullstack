@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { AdminMenu } from "@/components/layout/AdminMenu";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
+import tap from "@/styles/tapArea.module.css";
 import styles from "./Navbar.module.css";
 
 const PRIMARY_LINKS = [
@@ -18,13 +19,13 @@ export function Navbar() {
   return (
     <header className={styles.nav}>
       {!isHome && (
-        <Link to="/" className={styles.mark}>
+        <Link to="/" className={`${styles.mark} ${tap.tapArea}`}>
           James Reviews Music
         </Link>
       )}
       <nav className={styles.links} aria-label="Primary">
         {PRIMARY_LINKS.map(link => (
-          <Link key={link.to} to={link.to} className={styles.link} activeOptions={{ exact: link.to === "/" }}>
+          <Link key={link.to} to={link.to} className={`${styles.link} ${tap.tapArea}`} activeOptions={{ exact: link.to === "/" }}>
             {link.label}
           </Link>
         ))}
