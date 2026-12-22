@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, stripSearchParams, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, redirect, stripSearchParams, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { queryKeys } from "@/lib/queryKeys";
@@ -10,6 +10,7 @@ import { groupBySeparator, letterSeparator, scoreSeparator, yearSeparator } from
 import { useListControls } from "@/hooks/useListControls";
 import { useAuth } from "@/auth/useAuth";
 import { describeSortedAmount } from "@/lib/listening";
+import { isListeningSort, isRefusedListeningSort, withoutSort } from "@/lib/listeningSort";
 import { AlbumCard } from "@/components/album/AlbumCard";
 import { CardGrid } from "@/components/ui/CardGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -82,7 +83,7 @@ const albumQueryOptions = (options: GetPaginatedAlbumsOptions) =>
 
 export const Route = createFileRoute("/albums/")({
   // The plays and minutes sorts are for the admin, and the server render can't send the login cookie, so those sorts render in the browser
-  ssr: ({ search }) => !(search.status === "success" && (search.value.orderBy === "plays" || search.value.orderBy === "minutes")),
+  ssr: ({ search }) => !(search.status === "success" && isListeningSort(search.value.orderBy)),
   validateSearch: albumsSearchSchema,
   search: { middlewares: [stripSearchParams(defaultSearch)] },
   loaderDeps: ({ search }) => ({
@@ -96,7 +97,12 @@ export const Route = createFileRoute("/albums/")({
     // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
     staleReloadMode: "blocking",
     handler: async ({ deps, context }) => {
-      return context.queryClient.ensureQueryData(albumQueryOptions(deps));
+      try {
+        await context.queryClient.ensureQueryData(albumQueryOptions(deps));
+      } catch (error) {
+        if (isRefusedListeningSort(deps.orderBy, error)) throw redirect({ to: "/albums", search: withoutSort, replace: true });
+        throw error;
+      }
     },
   },
   component: RouteComponent,
@@ -128,6 +134,14 @@ function albumSeparator(album: DisplayAlbum, orderBy: GetPaginatedAlbumsOptions[
 }
 
 function RouteComponent() {
+  const { orderBy } = Route.useSearch();
+  const { isAdmin, isPending } = useAuth();
+
+  if (isListeningSort(orderBy) && !isPending && !isAdmin) return <Navigate to="/albums" search={withoutSort} replace />;
+  return <AlbumsList />;
+}
+
+function AlbumsList() {
   const options = Route.useSearch();
   const deps = Route.useLoaderDeps();
   const { data } = useSuspenseQuery(albumQueryOptions(deps));

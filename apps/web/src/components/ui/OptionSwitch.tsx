@@ -6,14 +6,15 @@ interface OptionSwitchProps<Value extends string> {
   options: { value: Value; label: string }[];
   value: Value;
   onChange: (value: Value) => void;
+  disabled?: boolean;
 }
 
 /** A pill of options where one is pressed, the same as the Stats view switch. */
-export function OptionSwitch<Value extends string>({ label, options, value, onChange }: OptionSwitchProps<Value>) {
+export function OptionSwitch<Value extends string>({ label, options, value, onChange, disabled = false }: OptionSwitchProps<Value>) {
   return (
     <div className={switchStyles.switch} role="group" aria-label={label}>
       {options.map(option => (
-        <button key={option.value} type="button" className={switchStyles.option} aria-pressed={option.value === value} onClick={() => onChange(option.value)}>
+        <button key={option.value} type="button" className={switchStyles.option} aria-pressed={option.value === value} disabled={disabled} onClick={() => onChange(option.value)}>
           {option.label}
         </button>
       ))}

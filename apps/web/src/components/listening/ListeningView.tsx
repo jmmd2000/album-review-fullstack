@@ -35,9 +35,16 @@ interface ListeningViewProps {
 
 const today = () => new Date().toLocaleDateString("en-CA", { timeZone: "Europe/Dublin" });
 
+/** What's wrong with a custom period's dates, or null when they can be used. */
+function findDatesProblem(from: string | undefined, to: string | undefined): string | null {
+  if (from === undefined || to === undefined) return "Choose a From date and a To date.";
+  if (from > to) return "The From date is after the To date.";
+  return null;
+}
+
 /**
  * The admin's most played artists, tracks, albums or genres for a period, from their Spotify plays, ranked by plays or minutes.
- * While a new list loads, the last one stays on screen, so the page doesn't jump.
+ * While a new list loads, the last one stays on screen with the dates it covers, so the page doesn't jump.
  */
 export function ListeningView({ selection, onChange }: ListeningViewProps) {
   const { kind, period, by, from, to } = selection;
@@ -45,14 +52,17 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
   const [selectedID, setSelectedID] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [chartsFollow, setChartsFollow] = useState(true);
-  const customReady = period !== "custom" || (from !== undefined && to !== undefined && from <= to);
+  const datesProblem = period === "custom" ? findDatesProblem(from, to) : null;
   const show = showAll ? "all" : "top";
 
   const top = useQuery({
     queryKey: queryKeys.listening.top(kind, period, by, show, from, to),
-    queryFn: () => handle(client.api.listening.top.$get({ query: { kind, period, by, show, ...(period === "custom" ? { from, to } : {}) } })),
-    enabled: customReady,
-    placeholderData: keepPreviousData,
+    queryFn: async () => {
+      const list = await handle(client.api.listening.top.$get({ query: { kind, period, by, show, ...(period === "custom" ? { from, to } : {}) } }));
+      return { ...list, dates: { period, from, to } };
+    },
+    enabled: datesProblem === null,
+    placeholderData: datesProblem === null ? keepPreviousData : undefined,
   });
   const status = useQuery({
     queryKey: queryKeys.settings.listening,
@@ -70,9 +80,12 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
     choose({ period: "custom", from: from ?? lastDay, to: lastDay });
   }
 
-  // The list on screen can be the last one while the next loads, so it renders as the kind and measure it was loaded for
+  // The list on screen can be the last one while the next loads, so it renders as the kind, measure and dates it was loaded for
   const shownKind = top.data?.kind ?? kind;
   const shownBy = top.data?.by ?? by;
+  const shownDates = top.data?.dates ?? { period, from, to };
+  // The charts and the selected entry start again when the dates change, so they never show the last dates' numbers
+  const shownDatesKey = Object.values(shownDates).join();
   const entries = top.data?.entries ?? [];
   const shown = showAll ? entries : entries.slice(0, FIRST_ROWS);
   const selected = entries.find(entry => entry.id === selectedID) ?? entries[0];
@@ -82,7 +95,7 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
     if (window.matchMedia(NARROW_QUERY).matches) setSheetOpen(true);
   }
 
-  const shownSelection = { ...selection, kind: shownKind, by: shownBy };
+  const shownSelection = { ...shownDates, kind: shownKind, by: shownBy };
 
   return (
     <div className={styles.view}>
@@ -99,7 +112,7 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
                 <b>{top.data.totals.plays.toLocaleString("en-GB")}</b> plays
               </>
             )}{" "}
-            by <b>{top.data.totals.artists.toLocaleString("en-GB")}</b> artists {describePeriod(period, from, to)}.
+            by <b>{top.data.totals.artists.toLocaleString("en-GB")}</b> artists {describePeriod(shownDates.period, shownDates.from, shownDates.to)}.
           </>
         ) : (
           " "
@@ -137,7 +150,12 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
         </div>
       )}
 
-      {top.isPending && customReady && <p className={styles.state}>Loading…</p>}
+      {datesProblem && (
+        <p className={styles.state} role="alert">
+          {datesProblem}
+        </p>
+      )}
+      {top.isPending && !datesProblem && <p className={styles.state}>Loading…</p>}
       {top.isError && (
         <p className={styles.state} role="alert">
           The listening stats couldn't load. {top.error.message}
@@ -147,7 +165,7 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
       {selected && (
         <div className={styles.body} data-loading={top.isPlaceholderData}>
           <div className={styles.selected}>
-            <SelectedEntry selection={shownSelection} entry={selected} />
+            <SelectedEntry key={shownDatesKey} selection={shownSelection} entry={selected} />
           </div>
           <ol className={styles.entries}>
             {shown.map(entry => (
@@ -160,7 +178,7 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
               <Dialog.Backdrop className={dialog.backdrop} />
               <Dialog.Popup className={`${dialog.popup} ${styles.sheet}`}>
                 <Dialog.Title className={styles.hidden}>{selected.name}</Dialog.Title>
-                <SelectedEntry selection={shownSelection} entry={selected} />
+                <SelectedEntry key={shownDatesKey} selection={shownSelection} entry={selected} />
                 <div className={styles.closeBar}>
                   <Dialog.Close render={<Button />}>Close</Dialog.Close>
                 </div>
@@ -170,7 +188,13 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
         </div>
       )}
       {entries.length > 0 && (
-        <OverTime selection={selection} entry={selected ? { kind: shownKind, id: selected.id, name: selected.name } : null} follow={chartsFollow} onFollowChange={setChartsFollow} />
+        <OverTime
+          key={shownDatesKey}
+          selection={shownSelection}
+          entry={selected ? { kind: shownKind, id: selected.id, name: selected.name } : null}
+          follow={chartsFollow}
+          onFollowChange={setChartsFollow}
+        />
       )}
     </div>
   );
