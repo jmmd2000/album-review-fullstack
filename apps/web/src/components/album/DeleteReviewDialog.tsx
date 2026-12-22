@@ -16,7 +16,7 @@ interface DeleteReviewDialogProps {
 
 /**
  * A Delete button that opens a dialog to confirm the delete. After the delete, it opens
- * the albums list, shows a toast and refreshes the album, artist, stats and home data.
+ * the albums list, shows a toast and refreshes the album, artist, search, stats and home data.
  */
 export function DeleteReviewDialog({ albumID, albumName, triggerClassName }: DeleteReviewDialogProps) {
   const [open, setOpen] = useState(false);
@@ -33,6 +33,7 @@ export function DeleteReviewDialog({ albumID, albumName, triggerClassName }: Del
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.albums.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.artists.all }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.search.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.stats.all }),
         queryClient.invalidateQueries({ queryKey: queryKeys.home.all }),
       ]);
