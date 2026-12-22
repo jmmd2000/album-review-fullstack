@@ -102,8 +102,9 @@ function RouteComponent() {
   });
   const [trackSort, setTrackSort] = useState<TrackSort>("rating");
   const [albumSort, setAlbumSort] = useState<AlbumSort>("newest");
-  // The admin sees the switches straight away. They show a sort by plays or minutes only once the listening has loaded, as the lists do.
-  const plays = listening.data ?? null;
+  // After a logout the query still holds its last result
+  const plays = isAdmin ? (listening.data ?? null) : null;
+  const offersSorts = isAdmin && (plays !== null || listening.isPending);
   const trackSortShown: TrackSort = plays === null ? "rating" : trackSort;
   const albumSortShown: AlbumSort = plays === null ? "newest" : albumSort;
   const albumAmounts = plays === null || albumSortShown === "newest" ? null : albumSortShown === "plays" ? plays.albumPlays : plays.albumMinutes;
@@ -136,8 +137,8 @@ function RouteComponent() {
       )}
 
       {isAdmin && listening.isPending && <MonthlyListening months={null} withRank />}
-      {listening.data && listening.data.months.length > 0 && <MonthlyListening months={listening.data.months} withRank />}
-      {listening.isError && (
+      {plays && plays.months.length > 0 && <MonthlyListening months={plays.months} withRank />}
+      {isAdmin && listening.isError && (
         <section className={styles.section}>
           <SectionHeader title="Listening" />
           <p className={styles.error} role="alert">
@@ -148,7 +149,10 @@ function RouteComponent() {
 
       {ratedTrackCount > 0 && (
         <section className={styles.section}>
-          <SectionHeader title={`Tracks sorted by ${trackSortShown}`} link={isAdmin && <OptionSwitch label="Sort tracks by" options={TRACK_SORTS} value={trackSortShown} onChange={setTrackSort} />} />
+          <SectionHeader
+            title={`Tracks sorted by ${trackSortShown}`}
+            link={offersSorts && <OptionSwitch label="Sort tracks by" options={TRACK_SORTS} value={trackSortShown} onChange={setTrackSort} disabled={plays === null} />}
+          />
           {plays !== null && trackSortShown !== "rating" ? (
             <TracksByListening tracks={tracks} amounts={trackSortShown === "plays" ? plays.trackPlays : plays.trackMinutes} by={trackSortShown} artistName={artist.name} />
           ) : (
@@ -160,8 +164,8 @@ function RouteComponent() {
       <section className={styles.section}>
         <SectionHeader
           title="Albums"
-          aside={isAdmin ? undefined : "Newest first"}
-          link={isAdmin && <OptionSwitch label="Sort albums by" options={ALBUM_SORTS} value={albumSortShown} onChange={setAlbumSort} />}
+          aside={offersSorts ? undefined : "Newest first"}
+          link={offersSorts && <OptionSwitch label="Sort albums by" options={ALBUM_SORTS} value={albumSortShown} onChange={setAlbumSort} disabled={plays === null} />}
         />
         <CardGrid>
           {albumsShown.map(album => (

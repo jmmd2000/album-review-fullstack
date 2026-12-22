@@ -12,8 +12,12 @@
   font-weight: var(--font-weight-label);
   cursor: pointer;
 
-  &:hover {
+  &:hover:not(:disabled) {
     color: var(--colour-foreground);
+  }
+
+  &:disabled {
+    cursor: default;
   }
 
   &[aria-pressed="true"] {

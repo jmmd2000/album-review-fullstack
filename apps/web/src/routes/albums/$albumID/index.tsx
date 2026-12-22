@@ -98,7 +98,8 @@ function RouteComponent() {
     queryFn: () => handle(client.api.listening.album[":albumID"].$get({ param: { albumID } })),
     enabled: isAdmin,
   });
-  const plays = listening.data ?? null;
+  // After a logout the query still holds its last result
+  const plays = isAdmin ? (listening.data ?? null) : null;
   const listPlace = albumsListPlace();
 
   return (
@@ -137,7 +138,7 @@ function RouteComponent() {
       <div className={styles.listening}>
         {isAdmin && listening.isPending && <MonthlyListening months={null} />}
         {plays && plays.months.length > 0 && <MonthlyListening months={plays.months} />}
-        {listening.isError && (
+        {isAdmin && listening.isError && (
           <p className={styles.error} role="alert">
             Your listening couldn't load. {listening.error.message}
           </p>

@@ -2,6 +2,7 @@ import { useCallback, useEffect, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "@/auth/context";
 import { ignoreThisBrowser } from "@/lib/analytics";
+import { forgetListening } from "@/lib/forgetListening";
 import { ApiError, client, handle, handleVoid } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 
@@ -23,8 +24,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logoutMutation = useMutation<void, Error, void>({
     mutationFn: () => handleVoid(client.api.auth.logout.$post()),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.status });
+    onSuccess: async () => {
+      // A status request still on its way could answer from before the logout
+      await queryClient.cancelQueries({ queryKey: queryKeys.auth.status });
+      queryClient.setQueryData(queryKeys.auth.status, { isAdmin: false });
     },
   });
 
@@ -34,6 +37,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isAdmin) ignoreThisBrowser();
   }, [isAdmin]);
+
+  // The cleanup runs when the login ends, whether by a logout here, a logout in another tab or an expired login
+  useEffect(() => {
+    if (!isAdmin) return;
+    return () => forgetListening(queryClient);
+  }, [isAdmin, queryClient]);
 
   const login = (password: string) => loginMutation.mutateAsync(password);
   const logout = () => logoutMutation.mutateAsync();
