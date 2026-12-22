@@ -1,3 +1,42 @@
+/* The button that opens a menu, in a row of controls */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  color: var(--colour-text-muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-quick) var(--ease-out),
+    color var(--duration-quick) var(--ease-out);
+
+  & svg {
+    width: 0.85em;
+    height: 0.85em;
+    transition: rotate var(--duration-quick) var(--ease-out);
+  }
+
+  &:hover,
+  &[data-popup-open] {
+    background: var(--colour-panel);
+    color: var(--colour-foreground);
+  }
+
+  &[data-popup-open] svg {
+    rotate: 180deg;
+  }
+
+  @media (width < 560px) {
+    padding-inline: 8px;
+  }
+
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
+}
+
 .positioner {
   z-index: var(--z-dropdown);
 }
@@ -40,5 +79,31 @@
 
   &:empty {
     display: none;
+  }
+}
+
+.tick {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-tag);
+  box-shadow: inset 0 0 0 var(--border-thin) var(--colour-field-edge);
+  color: var(--colour-background);
+
+  & svg {
+    width: 12px;
+    height: 12px;
+    opacity: 0;
+  }
+
+  [data-selected] > &,
+  [data-checked] > & {
+    background: var(--colour-foreground);
+    box-shadow: none;
+
+    & svg {
+      opacity: 1;
+    }
   }
 }

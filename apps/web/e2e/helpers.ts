@@ -20,6 +20,12 @@ export async function openAdminMenu(page: Page, expected: Locator): Promise<void
   }).toPass({ timeout: 15000 });
 }
 
+/** Opens the sort menu of a list. The page has to be hydrated. */
+export async function openSortMenu(page: Page): Promise<void> {
+  await page.getByRole("button", { name: /^Sort,/ }).click();
+  await expect(page.getByRole("menu")).toBeVisible();
+}
+
 /** Types the password on the login page and logs in. The API allows 5 logins in a run. */
 export async function submitPassword(page: Page): Promise<void> {
   await page.getByLabel("Password").fill(process.env.ADMIN_PASSWORD ?? "");

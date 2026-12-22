@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { cardLinks } from "../helpers";
+import { cardLinks, openSortMenu, waitForHydration } from "../helpers";
 
 /** Far enough that the header and the first covers are off screen */
 const SCROLLED = 400;
@@ -14,11 +14,10 @@ const scrollPosition = (page: Page) => page.evaluate(() => Math.round(window.scr
 /** Opens the list, sorts it by name, scrolls down it and opens the last album in it. */
 async function openAlbumFromScrolledList(page: Page) {
   await page.goto("/albums");
-  // The list arrives server rendered, so the click is retried until hydration has connected the sort
-  await expect(async () => {
-    await page.getByRole("button", { name: "Name" }).click();
-    await expect(page).toHaveURL(/orderBy=name/, { timeout: 1000 });
-  }).toPass({ timeout: 15000 });
+  await waitForHydration(page);
+  await openSortMenu(page);
+  await page.getByRole("menuitemradio", { name: "Name" }).click();
+  await expect(page).toHaveURL(/orderBy=name/);
   // The new sort scrolls to the top once it renders, so the scroll is retried until it stays
   await expect(async () => {
     await page.evaluate(position => window.scrollTo(0, position), SCROLLED);

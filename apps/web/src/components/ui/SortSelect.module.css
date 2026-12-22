@@ -1,0 +1,26 @@
+.menu {
+  width: 220px;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  outline-offset: calc(-1 * var(--border-thick));
+
+  &[role="menuitemradio"][data-checked] {
+    font-weight: var(--font-weight-label);
+  }
+}
+
+.check {
+  display: grid;
+  margin-left: auto;
+  color: var(--colour-text-muted);
+}
+
+.separator {
+  height: var(--border-thin);
+  margin-block: 6px;
+  background: var(--colour-divider);
+}

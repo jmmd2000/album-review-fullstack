@@ -16,13 +16,13 @@ import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
 import { PastLastPage } from "@/components/ui/PastLastPage";
 import { SearchForm } from "@/components/ui/SearchForm";
-import { SortTabs } from "@/components/ui/SortTabs";
+import { SortSelect } from "@/components/ui/SortSelect";
 import { RouteError } from "@/components/ui/RouteError";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import styles from "./index.module.css";
 
 import type { GetPaginatedBookmarkedAlbumsOptions } from "@shared/types";
-import type { SortOption } from "@/components/ui/SortTabs";
+import type { SortOption } from "@/components/ui/SortSelect";
 
 // Values left at these stay out of the URL
 const defaultSearch = { page: 1, search: "", orderBy: "createdAt", order: "desc" } as const;
@@ -34,11 +34,11 @@ const bookmarksSearchSchema = z.object({
   order: z.enum(["asc", "desc"]).default(defaultSearch.order).catch(defaultSearch.order),
 });
 
-const sortOptions: SortOption[] = [
-  { label: "Added", value: "createdAt", direction: "desc" },
-  { label: "Artist", value: "artistName", direction: "asc" },
-  { label: "Name", value: "name", direction: "asc" },
-  { label: "Released", value: "releaseYear", direction: "desc" },
+const sortOptions: SortOption<z.infer<typeof bookmarksSearchSchema>["orderBy"]>[] = [
+  { label: "Added", reversedLabel: "First added", value: "createdAt", direction: "desc" },
+  { label: "Artist", reversedLabel: "Artist, Z to A", value: "artistName", direction: "asc" },
+  { label: "Name", reversedLabel: "Name, Z to A", value: "name", direction: "asc" },
+  { label: "Released", reversedLabel: "Earliest", value: "releaseYear", direction: "desc" },
 ];
 
 const bookmarksQueryOptions = (options: GetPaginatedBookmarkedAlbumsOptions) =>
@@ -100,9 +100,8 @@ function Bookmarks() {
 
   return (
     <>
-      <PageHeader title="Bookmarks" count={data.totalCount}>
-        <SearchForm label="Search bookmarks" defaultValue={options.search} onSearch={search} />
-        <SortTabs
+      <PageHeader title="Bookmarks" count={data.totalCount} stackControls>
+        <SortSelect
           options={sortOptions}
           value={options.orderBy}
           direction={options.order}
@@ -110,13 +109,14 @@ function Bookmarks() {
             void navigate({
               search: prev => ({
                 ...prev,
-                orderBy: value as typeof options.orderBy,
+                orderBy: value,
                 order: direction,
                 page: undefined,
               }),
             });
           }}
         />
+        <SearchForm label="Search bookmarks" defaultValue={options.search} onSearch={search} />
       </PageHeader>
       {drafts.albums.length > 0 && (
         <section className={styles.drafts}>

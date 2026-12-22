@@ -37,20 +37,20 @@ export function GenreSelect({ genres, selected, onChange, variant = "text" }: Ge
         if (eventDetails.isItemPress) eventDetails.cancel();
       }}
     >
-      <Combobox.Trigger className={isChip ? styles.chipTrigger : styles.trigger} aria-label={selected.length > 0 ? `Genres, ${selected.length} picked` : "Genres"}>
+      <Combobox.Trigger className={isChip ? styles.chipTrigger : listbox.trigger} aria-label={selected.length > 0 ? `Genres, ${selected.length} picked` : "Genres"}>
         Genres
         {selected.length > 0 && <span className={styles.count}>{selected.length}</span>}
         <CaretDownIcon weight="bold" aria-hidden="true" />
       </Combobox.Trigger>
       <Combobox.Portal>
-        <Combobox.Positioner className={listbox.positioner} align={isChip ? "start" : "end"} sideOffset={isChip ? 8 : 14} alignOffset={isChip ? 0 : -12}>
+        <Combobox.Positioner className={listbox.positioner} align="start" sideOffset={8} collisionPadding={16}>
           <Combobox.Popup className={`${listbox.popup} ${styles.menu}`} aria-label="Genres">
             <Combobox.Input className={`${field.field} ${styles.search}`} placeholder="Find a genre" aria-label="Find a genre" />
             <Combobox.Empty className={listbox.empty}>No genre called that.</Combobox.Empty>
             <Combobox.List className={listbox.list}>
               {(genre: GenreCount) => (
                 <Combobox.Item key={genre.slug} value={genre.slug} className={`${listbox.row} ${styles.item}`}>
-                  <span className={styles.tick}>
+                  <span className={listbox.tick}>
                     <CheckIcon weight="bold" aria-hidden="true" />
                   </span>
                   <span>{genre.name}</span>
