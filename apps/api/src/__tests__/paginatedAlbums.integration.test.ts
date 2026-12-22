@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, afterAll, test, expect } from "vitest";
+import { eq } from "drizzle-orm";
 import { PAGE_SIZE } from "@shared/constants";
 
 import { db, closeDatabase, query } from "@/db/client";
@@ -92,4 +93,19 @@ test("pagination exposes furtherPages and correct page boundaries", async () => 
   expect(pageTwo.albums).toHaveLength(1);
   expect(pageTwo.furtherPages).toBe(false);
   expect(pageTwo.totalCount).toBe(PAGE_SIZE + 1);
+});
+
+test.each(["createdAt", "finalScore", "releaseYear", "name", "plays", "minutes"])("albums that tie on every part of the %s sort show once each across the page boundary", async orderBy => {
+  const tiedAlbumCount = PAGE_SIZE + 4;
+  const createdAt = new Date("2026-01-01");
+  // They go in newest ID last, then the first one is updated, so the database's own row order differs from the ID order
+  await seedAlbums(tiedAlbumCount, () => ({ name: "Tied Album", finalScore: 80, createdAt }));
+  await db.update(reviewedAlbums).set({ runtime: "41:00" }).where(eq(reviewedAlbums.spotifyID, "seed-album-1"));
+
+  for (const order of ["asc", "desc"]) {
+    const pageOne = await (await api.get(`/api/albums?page=1&orderBy=${orderBy}&order=${order}`, authCookie)).json();
+    const pageTwo = await (await api.get(`/api/albums?page=2&orderBy=${orderBy}&order=${order}`, authCookie)).json();
+    const shownIDs = [...pageOne.albums, ...pageTwo.albums].map(album => album.spotifyID);
+    expect(shownIDs).toEqual(Array.from({ length: tiedAlbumCount }, (_, index) => `seed-album-${index + 1}`));
+  }
 });

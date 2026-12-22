@@ -114,7 +114,8 @@ export class AlbumModel {
       })
       .from(reviewedAlbums)
       .where(and(genreFilter, searchFilter))
-      .orderBy(...baseOrder)
+      // Postgres gives tied rows no fixed order, so the ID keeps the pages stable
+      .orderBy(...baseOrder, asc(reviewedAlbums.id))
       .limit(PAGE_SIZE + 1)
       .offset(OFFSET);
 

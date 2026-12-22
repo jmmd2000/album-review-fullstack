@@ -68,13 +68,16 @@ export class BookmarkedAlbumModel {
     const sortDirection = validOrder.includes(order) ? order : "desc";
     const OFFSET = (page - 1) * PAGE_SIZE;
 
-    return db
-      .select()
-      .from(bookmarkedAlbums)
-      .where(searchFilter(search))
-      .orderBy(sortDirection === "asc" ? asc(bookmarkedAlbums[sortField]) : desc(bookmarkedAlbums[sortField]))
-      .limit(PAGE_SIZE + 1)
-      .offset(OFFSET);
+    return (
+      db
+        .select()
+        .from(bookmarkedAlbums)
+        .where(searchFilter(search))
+        // Postgres gives tied rows no fixed order, so ties break on name and then ID to keep the pages stable
+        .orderBy(sortDirection === "asc" ? asc(bookmarkedAlbums[sortField]) : desc(bookmarkedAlbums[sortField]), asc(bookmarkedAlbums.name), asc(bookmarkedAlbums.id))
+        .limit(PAGE_SIZE + 1)
+        .offset(OFFSET)
+    );
   }
 
   /** The number of bookmarks that match the search, or of all bookmarks when it is empty. */
