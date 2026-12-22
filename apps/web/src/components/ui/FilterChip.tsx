@@ -8,7 +8,7 @@ interface FilterChipProps {
   onClick: () => void;
 }
 
-/** A round toggle button for a filter. It fills with the ink colour when it's on. */
+/** A toggle button for a filter. It fills with the ink colour when it's on. */
 export function FilterChip({ label, count, pressed, onClick }: FilterChipProps) {
   return (
     <button type="button" className={styles.chip} aria-pressed={pressed} onClick={onClick}>

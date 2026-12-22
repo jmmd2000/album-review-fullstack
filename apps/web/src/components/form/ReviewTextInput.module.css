@@ -20,7 +20,7 @@
   & button {
     position: relative;
     padding: 6px 12px;
-    border-radius: var(--radius-tag);
+    border-radius: var(--radius-control);
     background: var(--colour-panel);
     cursor: pointer;
 

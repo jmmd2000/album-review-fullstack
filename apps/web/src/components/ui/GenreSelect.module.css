@@ -5,7 +5,7 @@
   /* The padding is pulled back out, so the label lines up with the text around it */
   margin: -8px -12px;
   padding: 8px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   color: var(--colour-text-muted);
   cursor: pointer;
   transition:
@@ -38,7 +38,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: 7px 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--colour-panel);
   font-size: 0.95rem;
   cursor: pointer;

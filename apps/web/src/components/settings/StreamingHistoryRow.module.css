@@ -5,7 +5,7 @@
     margin-right: 12px;
     padding: 6px 16px;
     border: 0;
-    border-radius: 999px;
+    border-radius: var(--radius-tag);
     background: var(--colour-panel-strong);
     color: var(--colour-foreground);
     font: inherit;

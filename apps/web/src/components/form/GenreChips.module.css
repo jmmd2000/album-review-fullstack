@@ -23,7 +23,7 @@
   align-items: center;
   gap: 6px;
   padding: 5px 6px 5px 10px;
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-control);
   background: var(--colour-panel);
   font-size: 0.92rem;
 
@@ -99,7 +99,7 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px 4px 8px;
-  border-radius: var(--radius-tag);
+  border-radius: var(--radius-control);
   box-shadow: inset 0 0 0 1.5px var(--colour-text-faint);
   color: var(--colour-text-muted);
   font-size: 0.92rem;
