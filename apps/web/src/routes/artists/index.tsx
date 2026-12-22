@@ -15,6 +15,7 @@ import { CardGrid } from "@/components/ui/CardGrid";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
+import { PastLastPage } from "@/components/ui/PastLastPage";
 import { SortTabs } from "@/components/ui/SortTabs";
 import { SearchForm } from "@/components/ui/SearchForm";
 import { RouteError } from "@/components/ui/RouteError";
@@ -166,7 +167,9 @@ function RouteComponent() {
         />
         {isGroupedSort(orderBy) && <Checkbox label="Groups" checked={showTiles} onChange={checked => void navigate({ search: prev => ({ ...prev, groups: checked ? "on" : "off" }) })} />}
       </PageHeader>
-      {data.artists.length === 0 ? (
+      {data.artists.length === 0 && data.totalCount > 0 ? (
+        <PastLastPage page={options.page} totalCount={data.totalCount} />
+      ) : data.artists.length === 0 ? (
         <PageState title="No artists found" detail="Try a different search." />
       ) : (
         <>

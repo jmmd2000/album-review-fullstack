@@ -12,6 +12,7 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageState } from "@/components/ui/PageState";
 import { Pagination } from "@/components/ui/Pagination";
+import { PastLastPage } from "@/components/ui/PastLastPage";
 import { SearchForm } from "@/components/ui/SearchForm";
 import { SortTabs } from "@/components/ui/SortTabs";
 import { RouteError } from "@/components/ui/RouteError";
@@ -120,7 +121,9 @@ function Bookmarks() {
           </CardGrid>
         </section>
       )}
-      {data.albums.length === 0 ? (
+      {data.albums.length === 0 && data.totalCount > 0 ? (
+        <PastLastPage page={options.page} totalCount={data.totalCount} />
+      ) : data.albums.length === 0 ? (
         options.search ? (
           <PageState title="No bookmarks match that" detail="Try a different search." />
         ) : (
