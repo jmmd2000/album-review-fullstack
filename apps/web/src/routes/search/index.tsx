@@ -83,7 +83,7 @@ function SearchPage() {
   return (
     <>
       <PageHeader title="Review an album">
-        <SearchForm label="Search Spotify albums" defaultValue={query} placeholder="Album, artist or Spotify link" onSearch={search} />
+        <SearchForm label="Search Spotify albums" defaultValue={query} placeholder="Album, artist or link" wide onSearch={search} />
       </PageHeader>
       {query ? <SearchResults query={query} /> : <Discover />}
     </>
@@ -108,7 +108,7 @@ function Discover() {
     <>
       {data.newAlbums.length > 0 && (
         <section className={styles.row}>
-          <SectionHeader title="New from artists you've reviewed" />
+          <SectionHeader title="New releases" />
           <CardGrid>
             {data.newAlbums.map(album => (
               <AlbumCard key={album.spotifyID} album={album} action={<BookmarkButton album={album} bookmarked={false} />} />

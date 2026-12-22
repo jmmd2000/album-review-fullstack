@@ -3,6 +3,14 @@
   max-width: 100%;
 }
 
+.wide {
+  width: 320px;
+
+  @media (width < 560px) {
+    width: calc(100vw - 2 * var(--page-gutter));
+  }
+}
+
 .input {
   width: 100%;
 }
