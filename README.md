@@ -60,7 +60,7 @@ pnpm test:e2e           # needs Postgres
 pnpm test               # all of the above
 ```
 
-The pre-commit hook scans the staged changes for secrets, then runs format, lint, typecheck and unit tests. The commit-msg hook checks the commit message.
+The pre-commit hook scans the staged changes for secrets, then runs format, lint, typecheck and unit tests. The commit-msg hook checks the commit message. The secret scan and the message check use personal commands that are not in this repo. Without them, the hooks print a line and skip that check.
 
 ## Other commands
 
