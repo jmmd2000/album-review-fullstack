@@ -67,7 +67,7 @@ export const Route = createFileRoute("/bookmarks/")({
   validateSearch: bookmarksSearchSchema,
   search: { middlewares: [stripSearchParams(defaultSearch)] },
   loaderDeps: ({ search }) => search,
-  // Prefetch, because it doesn't throw. The list needs admin, and visitors should see the log in note, not an error
+  // Prefetch, because it doesn't throw. The list needs admin, and visitors should get the login page, not an error
   loader: {
     // Waits for the list before the page shows. Without it, going back after the list has left the cache opens an empty page at the top.
     staleReloadMode: "blocking",

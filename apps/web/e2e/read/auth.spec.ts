@@ -1,26 +1,34 @@
 import { test, expect } from "@playwright/test";
-import { loginAsAdmin, openAdminMenu } from "../helpers";
+import { openAdminMenu, submitPassword, waitForHydration } from "../helpers";
 
-test("admin links and pages are locked when logged out", async ({ page }) => {
+test("a visitor gets no lock, and an admin page leads to the login page", async ({ page }) => {
   await page.goto("/");
-  await openAdminMenu(page, page.getByLabel("Password"));
-  await expect(page.getByRole("link", { name: "Review an album" })).toHaveCount(0);
+  await waitForHydration(page);
+  await expect(page.getByRole("button", { name: "Admin" })).toHaveCount(0);
+  await expect(page.locator('a[href^="/login"]')).toHaveCount(0);
 
   await page.goto("/settings");
-  await expect(page.getByText("Log in to see this page")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Settings" })).toHaveCount(0);
+  await expect(page).toHaveURL(/\/login\?/);
+  await expect(page.getByLabel("Password")).toBeVisible();
 });
 
-test("logging in unlocks the admin area and logging out locks it again", async ({ page }) => {
-  await loginAsAdmin(page);
+test("logging in opens the admin page that was asked for, and logging out there locks it again", async ({ page }) => {
+  await page.goto("/bookmarks?search=rock%20%26%20roll");
+  await submitPassword(page);
 
-  await page.goto("/settings");
-  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/bookmarks\?/);
+  await expect(page.getByRole("searchbox", { name: "Search bookmarks" })).toHaveValue("rock & roll");
+  await expect(page.getByRole("heading", { name: "Bookmarks", level: 1 })).toBeFocused();
 
   await openAdminMenu(page, page.getByRole("button", { name: "Log out" }));
   await page.getByRole("button", { name: "Log out" }).click();
 
-  await expect(page.getByText("Log in to see this page")).toBeVisible();
-  await page.goto("/settings");
-  await expect(page.getByText("Log in to see this page")).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeFocused();
+  await page.goto("/bookmarks");
+  await expect(page).toHaveURL(/\/login\?/);
+});
+
+test("the server's login page tells search engines not to list it", async ({ request }) => {
+  const response = await request.get("/login");
+  expect(await response.text()).toMatch(/<meta name="robots" content="noindex"/);
 });

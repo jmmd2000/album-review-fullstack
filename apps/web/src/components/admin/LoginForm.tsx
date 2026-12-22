@@ -43,6 +43,7 @@ export function LoginForm({ autoFocus, onLogin }: LoginFormProps) {
       </label>
       <Input
         id={passwordID}
+        className={styles.control}
         name="password"
         type="password"
         autoComplete="current-password"
@@ -50,7 +51,7 @@ export function LoginForm({ autoFocus, onLogin }: LoginFormProps) {
         aria-invalid={isError || undefined}
         aria-describedby={isError ? errorID : undefined}
       />
-      <Button type="submit" variant="primary" disabled={isPending}>
+      <Button type="submit" variant="primary" className={styles.control} disabled={isPending}>
         Log in
       </Button>
       {isError && (

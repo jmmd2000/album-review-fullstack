@@ -12,7 +12,7 @@ export async function waitForHydration(page: Page): Promise<void> {
   await expect(page.getByRole("button", { name: "Dark mode" })).toHaveAttribute("aria-pressed", /true|false/, { timeout: 15000 });
 }
 
-/** Opens the lock menu in the nav, retrying until hydration has wired up the button. */
+/** Opens the admin's lock menu in the nav, retrying until hydration has wired up the button. */
 export async function openAdminMenu(page: Page, expected: Locator): Promise<void> {
   await expect(async () => {
     await page.getByRole("button", { name: "Admin" }).click();
@@ -20,13 +20,10 @@ export async function openAdminMenu(page: Page, expected: Locator): Promise<void
   }).toPass({ timeout: 15000 });
 }
 
-/** Logs in through the lock menu and waits for the admin links to appear. */
-export async function loginAsAdmin(page: Page): Promise<void> {
-  await page.goto("/");
-  await openAdminMenu(page, page.getByLabel("Password"));
+/** Types the password on the login page and logs in. The API allows 5 logins in a run. */
+export async function submitPassword(page: Page): Promise<void> {
   await page.getByLabel("Password").fill(process.env.ADMIN_PASSWORD ?? "");
   await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("link", { name: "Review an album" })).toBeVisible();
 }
 
 /** The album or artist card whose link names the given album or artist. */
