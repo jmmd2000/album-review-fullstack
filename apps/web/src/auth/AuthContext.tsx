@@ -1,6 +1,7 @@
 import { useCallback, useEffect, type ReactNode } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "@/auth/context";
+import { rememberAdmin } from "@/lib/adminBrowser";
 import { ignoreThisBrowser } from "@/lib/analytics";
 import { forgetListening } from "@/lib/forgetListening";
 import { ApiError, client, handle, handleVoid } from "@/lib/client";
@@ -32,6 +33,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const isAdmin = data?.isAdmin ?? false;
+
+  // An unknown status, such as while it loads, changes nothing
+  useEffect(() => {
+    if (data) rememberAdmin(data.isAdmin);
+  }, [data]);
 
   // The setting stays after a logout, so the admin's own visits never count as visitors
   useEffect(() => {

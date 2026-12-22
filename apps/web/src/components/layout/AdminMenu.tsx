@@ -1,10 +1,10 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { LockKeyIcon, LockKeyOpenIcon } from "@phosphor-icons/react";
+import { LockKeyOpenIcon } from "@phosphor-icons/react";
 import { useAuth } from "@/auth/useAuth";
+import { focusPageHeading } from "@/lib/pageFocus";
 import { toast } from "@/lib/toast";
 import { useDismiss } from "@/hooks/useDismiss";
-import { LoginForm } from "@/components/admin/LoginForm";
 import { IconButton } from "@/components/ui/IconButton";
 import styles from "./AdminMenu.module.css";
 
@@ -14,9 +14,25 @@ const ADMIN_LINKS = [
   { to: "/settings", label: "Settings" },
 ] as const;
 
-/** The lock button in the nav: a password field when signed out, the admin links when signed in. */
+/** The lock button in the nav, which opens the admin links. Visitors get nothing. */
 export function AdminMenu() {
-  const { isAdmin, logout } = useAuth();
+  const { isAdmin } = useAuth();
+
+  // When the login ends, the lock leaves the page. If it had the focus, the page's heading takes it.
+  useEffect(() => {
+    if (!isAdmin) return;
+    return () => {
+      requestAnimationFrame(() => {
+        if (document.activeElement === document.body) focusPageHeading();
+      });
+    };
+  }, [isAdmin]);
+
+  return <div className={styles.space}>{isAdmin && <LockMenu />}</div>;
+}
+
+function LockMenu() {
+  const { logout } = useAuth();
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
@@ -35,47 +51,35 @@ export function AdminMenu() {
 
   return (
     <div className={styles.wrapper} ref={wrapperRef}>
-      <IconButton
-        ref={buttonRef}
-        className={styles.key}
-        aria-label="Admin"
-        aria-expanded={open}
-        aria-controls="admin-menu"
-        data-signed-in={isAdmin ? "true" : undefined}
-        onClick={() => (open ? close() : setOpen(true))}
-      >
-        {isAdmin ? <LockKeyOpenIcon weight="bold" aria-hidden="true" /> : <LockKeyIcon weight="bold" aria-hidden="true" />}
+      <IconButton ref={buttonRef} aria-label="Admin" aria-expanded={open} aria-controls="admin-menu" onClick={() => (open ? close() : setOpen(true))}>
+        <LockKeyOpenIcon weight="bold" aria-hidden="true" />
       </IconButton>
 
       {open && (
         <div id="admin-menu" className={styles.menu}>
-          {isAdmin ? (
-            <nav aria-label="Admin">
-              <ul className={styles.links}>
-                {ADMIN_LINKS.map(link => (
-                  <li key={link.to}>
-                    <Link to={link.to} className={styles.link} onClick={close}>
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-              <div className={styles.foot}>
-                <button
-                  type="button"
-                  className={styles.logout}
-                  onClick={() => {
-                    logout().catch(() => toast.error("You couldn't be logged out. Try again."));
-                    close();
-                  }}
-                >
-                  Log out
-                </button>
-              </div>
-            </nav>
-          ) : (
-            <LoginForm autoFocus onLogin={() => buttonRef.current?.focus()} />
-          )}
+          <nav aria-label="Admin">
+            <ul className={styles.links}>
+              {ADMIN_LINKS.map(link => (
+                <li key={link.to}>
+                  <Link to={link.to} className={styles.link} onClick={close}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className={styles.foot}>
+              <button
+                type="button"
+                className={styles.logout}
+                onClick={() => {
+                  logout().catch(() => toast.error("You couldn't be logged out. Try again."));
+                  close();
+                }}
+              >
+                Log out
+              </button>
+            </div>
+          </nav>
         </div>
       )}
     </div>

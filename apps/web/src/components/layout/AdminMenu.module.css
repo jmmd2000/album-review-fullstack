@@ -1,15 +1,19 @@
-.wrapper {
-  position: relative;
+/* As wide as the lock button. The space is there before the login status arrives, so the links don't move. */
+.space {
+  display: none;
+  width: 36px;
+
+  @media (pointer: coarse) {
+    width: 44px;
+  }
+
+  :root[data-admin] & {
+    display: block;
+  }
 }
 
-.key {
-  color: var(--colour-text-muted);
-
-  &:hover,
-  &[aria-expanded="true"],
-  &[data-signed-in] {
-    color: var(--colour-foreground);
-  }
+.wrapper {
+  position: relative;
 }
 
 .menu {
