@@ -70,15 +70,31 @@ class Groups {
   }
 }
 
+/** Words after an album's name that mark other recordings of its songs, so an album of its own */
+const OTHER_RECORDING_WORDS = new Set(["live", "vivo", "concert", "unplugged", "acoustic", "demo", "demos", "instrumental", "instrumentals", "karaoke", "remix", "remixes", "commentary"]);
+
+/**
+ * True when the text after an album's name is an edition of it, such as "(Deluxe)" or ": Long Bed".
+ * Editions have names of all kinds, so everything is an edition unless it says the recordings are different ones.
+ */
+function isEdition(suffix: string): boolean {
+  if (suffix.replace(/’/g, "'").includes("taylor's version")) return false;
+  // "bonus live tracks" and "live bonus tracks" come with the album itself, so the words beside "bonus" don't count
+  const words = suffix.replace(/(\w+ )?bonus( \w+)?/g, " ").split(/[^\p{L}\p{N}]+/u);
+  return !words.some(word => OTHER_RECORDING_WORDS.has(word));
+}
+
 /**
  * True when two album names are the same album: the same name, or one name followed by an edition,
  * such as "Stoney" and "Stoney (Deluxe)", or "F-1 Trillion" and "F-1 Trillion: Long Bed".
  * "Weezer (Blue Album)" and "Weezer (Green Album)" aren't, since neither is the other's whole name.
+ * "Stoney" and "Stoney (Live)" aren't either, since a live album has recordings of its own.
  */
 export function sameAlbumName(first: string, second: string): boolean {
   const [shorter, longer] = [first.toLowerCase().trim(), second.toLowerCase().trim()].sort((a, b) => a.length - b.length);
   if (shorter === longer) return true;
-  return [" (", " [", ": ", " - "].some(separator => longer.startsWith(shorter + separator));
+  const hasSuffix = [" (", " [", ": ", " - "].some(separator => longer.startsWith(shorter + separator));
+  return hasSuffix && isEdition(longer.slice(shorter.length));
 }
 
 const trackName = (name: string) => name.toLowerCase().replace(/\s+/g, " ").trim();

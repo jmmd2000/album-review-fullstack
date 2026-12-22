@@ -58,6 +58,62 @@ test("album names match when they're the same, or one is the other with an editi
   expect(sameAlbumName("Lost", "Lost Weekend")).toBe(false);
 });
 
+test("album names with a suffix that says the recordings are different are two albums", () => {
+  for (const suffix of [
+    "(Live)",
+    "(Live at Wembley)",
+    "[Live / Deluxe]",
+    ": Live in Paris",
+    "- Live",
+    "(En Vivo)",
+    "(In Concert)",
+    "(MTV Unplugged)",
+    "(Acoustic)",
+    "(The Demos)",
+    "(Instrumentals)",
+    "(The Remixes)",
+    "(Taylor's Version)",
+    "(Taylor’s Version)",
+  ]) {
+    const separator = suffix.startsWith(":") ? "" : " ";
+    expect(sameAlbumName("Stoney", `Stoney${separator}${suffix}`), suffix).toBe(false);
+  }
+});
+
+test("a suffix that only contains one of those words inside a longer word is an edition", () => {
+  expect(sameAlbumName("Stoney", "Stoney (Olive Edition)")).toBe(true);
+  expect(sameAlbumName("Stoney", "Stoney (Democracy Edition)")).toBe(true);
+});
+
+test("an edition with bonus live tracks joins the album, and a live album with bonus tracks doesn't", () => {
+  expect(sameAlbumName("Stoney", "Stoney (International Package with bonus live tracks)")).toBe(true);
+  expect(sameAlbumName("Stoney", "Stoney (Deluxe) [Live Bonus Tracks]")).toBe(true);
+  expect(sameAlbumName("Stoney", "Stoney (Live) [Bonus Tracks]")).toBe(false);
+});
+
+test("a live album's own deluxe edition joins the live album", () => {
+  expect(sameAlbumName("Stoney (Live)", "Stoney (Live) [Deluxe]")).toBe(true);
+});
+
+test("an album with its editions and a live album with its editions make two groups, in any order and whichever was reviewed", () => {
+  const studio = ["Stoney", "Stoney (Deluxe)", "Stoney: Long Bed", "Stoney (Remastered) [Deluxe]", "Stoney (10th Anniversary Edition)"];
+  const live = ["Stoney (Live)", "Stoney (Live) [Deluxe]", "Stoney (Live) - Remastered"];
+  const names = [...studio, ...live];
+  const albums = names.map((name, index) => album(name, [`isrc-${index}`], { plays: index + 1 }));
+
+  for (const reviewedName of names) {
+    for (let start = 0; start < albums.length; start++) {
+      const rotated = [...albums.slice(start), ...albums.slice(0, start)];
+      const groups = groupAlbums(rotated, [reviewedAlbum(reviewedName, [])]);
+
+      const reviewedGroup = live.includes(reviewedName) ? live : studio;
+      expect(new Set(studio.map(name => mainOf(groups, name))).size).toBe(1);
+      expect(new Set(live.map(name => mainOf(groups, name))).size).toBe(1);
+      expect(names.filter(name => groups.get(name)?.reviewedSpotifyID === reviewedName)).toEqual(reviewedGroup);
+    }
+  }
+});
+
 test("a best-of that Spotify labels as an album doesn't take in the albums it shares recordings with", () => {
   const groups = groupAlbums([album("studio", ["a"], { name: "The Marshall Mathers LP" }), album("best of", ["a"], { name: "Curtain Call (Deluxe)", plays: 40 })], []);
 

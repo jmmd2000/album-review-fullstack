@@ -98,3 +98,20 @@ test("an artist that fails is tried again, and Last.fm's rate limit stops the ru
   expect(await genresOf("a")).toEqual(["Pop"]);
   expect(await genresOf("b")).toEqual(["Pop"]);
 });
+
+test("an artist whose lookup Last.fm refuses for want of a paid plan is looked up again on the next run", async () => {
+  await PlayedTrackModel.saveTracks([trackBy("coldplay")]);
+  const refusal = { error: 33, message: "This method needs a Pro plan" };
+  const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(refusal), { status: 403 }));
+  vi.stubGlobal("fetch", fetchMock);
+  try {
+    await PlayedArtistGenreService.lookUpGenres(() => {});
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({ toptags: { tag: [{ name: "rock", count: 100 }] } })));
+    await PlayedArtistGenreService.lookUpGenres(() => {});
+  } finally {
+    vi.unstubAllGlobals();
+  }
+
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(await genresOf("coldplay")).toEqual(["Rock"]);
+});

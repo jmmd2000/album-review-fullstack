@@ -152,6 +152,24 @@ test("a Spotify failure stops the run, and the tracks left are looked up next ti
   expect(track.rows[0]).toEqual({ unavailable: false, looked_up: false });
 });
 
+test("a track whose artists can't be saved is looked up again on the next run", async () => {
+  await importTracks(["track1"]);
+  const getTracks = vi.spyOn(SpotifyClient, "getTracks").mockResolvedValue({ found: [spotifyTrack("track1")], missingIDs: [] });
+  vi.spyOn(SpotifyClient, "getSeveralArtists").mockResolvedValue([]);
+  await query("ALTER TABLE played_track_artists ADD CONSTRAINT refuse_every_credit CHECK (position < 0)");
+  try {
+    await expect(PlayedTrackLookupService.lookUp(() => {})).rejects.toThrow();
+  } finally {
+    await query("ALTER TABLE played_track_artists DROP CONSTRAINT refuse_every_credit");
+  }
+
+  await PlayedTrackLookupService.lookUp(() => {});
+
+  expect(getTracks).toHaveBeenCalledTimes(2);
+  const credits = await query("SELECT artist_spotify_id FROM played_track_artists WHERE track_spotify_id = 'track1'");
+  expect(credits.rows).toEqual([{ artist_spotify_id: "artist-track1" }]);
+});
+
 test("sends a progress event with the first track's name before each batch's request", async () => {
   await importTracks(Array.from({ length: 60 }, (_, index) => `track${String(index).padStart(2, "0")}`));
   const events: string[] = [];
