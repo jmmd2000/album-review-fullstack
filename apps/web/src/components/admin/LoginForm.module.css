@@ -1,7 +1,10 @@
 .form {
   display: grid;
   gap: var(--space-1);
-  padding: 6px;
+}
+
+.control {
+  height: 46px;
 }
 
 .label {

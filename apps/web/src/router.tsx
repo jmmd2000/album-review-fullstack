@@ -55,7 +55,8 @@ export function getRouter() {
     startBrowserErrorReporting();
     router.subscribe("onBeforeNavigate", ({ fromLocation, toLocation }) => trackAlbumsListPlace(fromLocation, toLocation));
     router.subscribe("onRendered", ({ fromLocation, toLocation }) => {
-      if (opensAnotherPage(fromLocation, toLocation)) focusPageHeading();
+      // The login page puts the focus in its password field
+      if (toLocation.pathname !== "/login" && opensAnotherPage(fromLocation, toLocation)) focusPageHeading();
     });
     // Only a route can have an onError, and it runs for loaders that run in the browser. So each route gets the same one.
     for (const route of Object.values(router.routesById)) route.options.onError = reportBrowserError;
