@@ -7,6 +7,7 @@ import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { trackEvent } from "@/lib/analytics";
 import { morphProps } from "@/lib/coverMorph";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { ScoreChip } from "@/components/ui/ScoreChip";
 import styles from "./HomeSearch.module.css";
@@ -88,6 +89,9 @@ export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
     return null;
   }
   const status = getStatus();
+  const resultCount = isSettled && items.length > 0 ? plural(items.length, "result") : null;
+  // The list opens and closes, and a screen reader misses text in a part that has only just opened
+  useAnnouncement(status ?? resultCount);
 
   return (
     <div role="search" className={styles.search}>
@@ -115,7 +119,7 @@ export function HomeSearch({ albumCount, artistCount }: HomeSearchProps) {
         <Autocomplete.Portal hidden={items.length === 0 && status === null}>
           <Autocomplete.Positioner className={styles.positioner} sideOffset={8} align="start">
             <Autocomplete.Popup className={styles.popup}>
-              <Autocomplete.Status className={styles.status}>{status}</Autocomplete.Status>
+              <p className={styles.status}>{status}</p>
               <Autocomplete.List>
                 {(result: HomeSearchResult) => {
                   const thumbnail = thumbnailOf(result.imageURLs);

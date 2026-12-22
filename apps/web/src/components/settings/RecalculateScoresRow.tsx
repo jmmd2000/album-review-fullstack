@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { describeLastRun } from "@/lib/jobStatus";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { Button } from "@/components/ui/Button";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { ResultDetails } from "@/components/settings/ResultDetails";
@@ -47,6 +48,8 @@ export function RecalculateScoresRow({ lastRun }: { lastRun: string | null }) {
   });
 
   const result = recalculation.data;
+  const summary = result ? `${result.updatedCount} of ${result.totalProcessed} artists changed` : null;
+  useAnnouncement(recalculation.isPending ? "Running" : summary);
 
   return (
     <SettingsRow
@@ -66,9 +69,7 @@ export function RecalculateScoresRow({ lastRun }: { lastRun: string | null }) {
       )}
       {result && (
         <div className={styles.results}>
-          <p>
-            {result.updatedCount} of {result.totalProcessed} artists changed
-          </p>
+          <p>{summary}</p>
           {result.changedArtists.length > 0 && (
             <ResultDetails label="Show the changes">
               <ul className={styles.artists}>

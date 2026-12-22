@@ -4,6 +4,8 @@ import { z } from "zod";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { useListControls } from "@/hooks/useListControls";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
+import { describeResults } from "@/lib/describeResults";
 import { AdminOnly } from "@/components/admin/AdminOnly";
 import { AlbumCard } from "@/components/album/AlbumCard";
 import { BookmarkButton } from "@/components/album/BookmarkButton";
@@ -94,6 +96,7 @@ function Bookmarks() {
   const { data: drafts } = useSuspenseQuery(draftsQueryOptions);
   const navigate = useNavigate({ from: Route.fullPath });
   const { search } = useListControls({ navigate });
+  useAnnouncement(describeResults({ count: data.totalCount, noun: "bookmark", search: options.search }));
 
   return (
     <>

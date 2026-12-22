@@ -4,11 +4,13 @@ import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { timeAgo } from "@shared/helpers/formatDate";
 import { readStreamingHistory, summariseStreamingHistory, type StreamingHistory } from "@/lib/streamingHistory";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import styles from "./StreamingHistoryRow.module.css";
 
+const NO_PLAYS = "These files have no plays to import.";
 const count = (value: number) => value.toLocaleString("en-GB");
 const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 
@@ -75,6 +77,15 @@ export function StreamingHistoryRow({ lastImport }: { lastImport: LastImport | n
     }
   }
 
+  function getAnnouncement(): string | null {
+    if (importing.isPending && summary) return `Importing ${count(summary.playCount)} plays`;
+    if (importing.data) return `Saved ${count(importing.data.saved)} plays and replaced ${count(importing.data.removed)}.`;
+    if (history && !summary) return NO_PLAYS;
+    if (summary && savedInRange.isSuccess) return `${count(summary.playCount)} plays, ${day(summary.from)} to ${day(summary.to)}`;
+    return null;
+  }
+  useAnnouncement(getAnnouncement());
+
   return (
     <SettingsRow
       title="Streaming history"
@@ -102,7 +113,7 @@ export function StreamingHistoryRow({ lastImport }: { lastImport: LastImport | n
           {readError}
         </p>
       )}
-      {history && !summary && <p>These files have no plays to import.</p>}
+      {history && !summary && <p>{NO_PLAYS}</p>}
       {summary && history && (
         <div className={styles.summary}>
           <p>

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { summariseArtistJob, useArtistJob } from "@/hooks/useArtistJob";
 import { describeJobResult, describeLastRun } from "@/lib/jobStatus";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { Button } from "@/components/ui/Button";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import { JobIntervalSelect } from "@/components/settings/JobIntervalSelect";
@@ -64,6 +65,8 @@ interface ArtistJobRowProps {
 export function ArtistJobRow({ job, title, description, actionLabel, lastRun, result, intervalDays, scheduleEnabled }: ArtistJobRowProps) {
   const { state, start } = useArtistJob(job);
   const isRunning = state.status === "running";
+  // A toast reads out how the job went
+  useAnnouncement(isRunning ? `${title} running` : null);
   const details = [describeLastRun(lastRun, isRunning)];
   if (result && !isRunning) details.push(describeJobResult(result));
   if (!scheduleEnabled) details.push("Scheduled runs are turned off on this server.");

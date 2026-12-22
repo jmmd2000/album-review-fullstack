@@ -3,7 +3,8 @@ import { Dialog } from "@base-ui/react/dialog";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
-import { describePeriod, KIND_LABELS, PERIOD_LABELS, type ListeningKind, type ListeningPeriod, type RankBy } from "@/lib/listening";
+import { describeAmount, describePeriod, KIND_LABELS, PERIOD_LABELS, type ListeningKind, type ListeningPeriod, type RankBy } from "@/lib/listening";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -89,6 +90,15 @@ export function ListeningView({ selection, onChange }: ListeningViewProps) {
   const entries = top.data?.entries ?? [];
   const shown = showAll ? entries : entries.slice(0, FIRST_ROWS);
   const selected = entries.find(entry => entry.id === selectedID) ?? entries[0];
+
+  function getAnnouncement(): string | null {
+    if (datesProblem || top.isError) return null;
+    if (!top.data || top.isPlaceholderData) return "Loading";
+    if (entries.length === 0) return "Nothing played in this period.";
+    const { totals } = top.data;
+    return `${KIND_LABELS[shownKind]}: ${describeAmount(totals[shownBy], shownBy)} by ${totals.artists === 1 ? "1 artist" : `${totals.artists.toLocaleString("en-GB")} artists`} ${describePeriod(shownDates.period, shownDates.from, shownDates.to)}`;
+  }
+  useAnnouncement(getAnnouncement(), { onArrival: true });
 
   function select(id: string) {
     setSelectedID(id);

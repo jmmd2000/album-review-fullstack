@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { timeAgo } from "@shared/helpers/formatDate";
 import { client, handle } from "@/lib/client";
 import { queryKeys } from "@/lib/queryKeys";
+import { useAnnouncement } from "@/hooks/useAnnouncement";
 import { Button } from "@/components/ui/Button";
 import { SettingsRow } from "@/components/settings/SettingsRow";
 import styles from "./ListeningRow.module.css";
@@ -28,6 +29,9 @@ export function ListeningRow({ status }: { status: ListeningStatus }) {
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.settings.listening }),
   });
 
+  const result = collection.data && (collection.data.saved === 1 ? "Saved 1 new play" : `Saved ${collection.data.saved} new plays`);
+  useAnnouncement(collection.isPending ? "Collecting" : (result ?? null));
+
   return (
     <SettingsRow
       title="Spotify plays"
@@ -44,7 +48,7 @@ export function ListeningRow({ status }: { status: ListeningStatus }) {
           Last error: {status.lastError}
         </p>
       )}
-      {collection.data && <p>{collection.data.saved === 1 ? "Saved 1 new play" : `Saved ${collection.data.saved} new plays`}</p>}
+      {result && <p>{result}</p>}
       {status.recentPlays.length === 0 ? (
         <p className={styles.empty}>No plays yet</p>
       ) : (

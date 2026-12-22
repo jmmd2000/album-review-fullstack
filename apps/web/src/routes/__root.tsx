@@ -5,6 +5,7 @@ import funnelDisplayURL from "@fontsource-variable/funnel-display/files/funnel-d
 import funnelSansURL from "@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2?url";
 import { AuthProvider } from "@/auth/AuthContext";
 import appCss from "@/styles/globals.css?url";
+import { Announcer } from "@/components/layout/Announcer";
 import { Navbar } from "@/components/layout/Navbar";
 import { NotFound } from "@/components/layout/NotFound";
 import { themeScript } from "@/lib/theme";
@@ -61,6 +62,7 @@ function RootComponent() {
         <main className={styles.main}>
           <Outlet />
         </main>
+        <Announcer />
       </div>
     </AuthProvider>
   );
