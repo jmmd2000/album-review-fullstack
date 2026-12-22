@@ -98,3 +98,57 @@ test("an artist page whose listening can't load offers no sort by plays or minut
   await expect(main(page).getByRole("alert")).toBeVisible({ timeout: 20000 });
   await expect(sorts).toHaveCount(0);
 });
+
+test("custom dates that can't be used show a message and no numbers", async ({ page }) => {
+  await fakeListening(page);
+  await page.goto("/stats?view=listening&by=plays&period=custom&from=2026-10-01&to=2026-10-31");
+  const charts = main(page).getByRole("heading", { name: /over time|When I listen/ });
+  await expect(charts).toHaveCount(2);
+
+  await page.getByLabel("From").fill("2026-11-05");
+
+  await expect(main(page).getByRole("alert")).toBeVisible();
+  await expect(main(page)).not.toContainText(listeningText);
+  await expect(charts).toHaveCount(0);
+
+  await page.getByLabel("From").fill("2026-10-05");
+  await expect(main(page)).toContainText(listeningText);
+  await expect(charts).toHaveCount(2);
+
+  await page.getByLabel("To").fill("");
+  await expect(main(page).getByRole("alert")).toBeVisible();
+  await expect(main(page)).not.toContainText(listeningText);
+  await expect(charts).toHaveCount(0);
+});
+
+test("the totals, the list and the charts move to new dates together", async ({ page }) => {
+  await fakeListening(page, { "2026-10-01": 1111, "2026-10-05": 5555 });
+  const held: (() => void)[] = [];
+  await page.goto("/stats?view=listening&by=plays&period=custom&from=2026-10-01&to=2026-10-31");
+  await expect(main(page).getByText(/^Busiest:/)).toContainText("1,111");
+  for (const path of ["/api/listening/top", "/api/listening/over-time"]) {
+    await page.route(
+      url => url.pathname === path,
+      async route => {
+        await new Promise<void>(resolve => held.push(resolve));
+        await route.fallback();
+      }
+    );
+  }
+
+  await page.getByLabel("From").fill("2026-10-05");
+  await expect.poll(() => held.length).toBe(1);
+
+  // The last list stays while the next loads, under its own dates
+  await expect(main(page)).toContainText("1,111");
+  await expect(main(page)).toContainText("from 1 October 2026");
+  await expect(main(page)).not.toContainText("from 5 October 2026");
+
+  held[0]();
+  await expect(main(page)).toContainText("from 5 October 2026");
+  await expect.poll(() => held.length).toBe(2);
+  await expect(main(page)).not.toContainText("1,111");
+
+  held[1]();
+  await expect(main(page).getByText(/^Busiest:/)).toContainText("5,555");
+});
